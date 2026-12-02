@@ -84,25 +84,33 @@ export function nameLines(name: string): string[] {
   return at > 0 ? [name.slice(0, at).trim(), name.slice(at + 1).trim()] : [name.trim()];
 }
 
+/** One hand correction to a room's occupants (see `gateway/occupant_fixes.ts`). */
+export interface OccupantFix {
+  /** Empty the room (applied first, so `add` can still name its new occupants). */
+  vacant?: true;
+  /** Drop these people, matched by `samePerson`. */
+  remove?: string[];
+  /** Add these people after any removal, unless already listed. */
+  add?: string[];
+}
+
 /**
  * Apply the hand corrections of `gateway/occupant_fixes.ts`: a room marked vacant loses its
  * people, a room with `remove` loses the people named (by `samePerson`, so a spelling off by
- * a letter still matches). Returns a new table.
+ * a letter still matches), and a room with `add` gains the people named who are not already
+ * there. Returns a new table.
  */
 export function fixOccupants(
   occupants: Record<string, string[]>,
-  fixes: Record<string, { vacant?: true; remove?: string[] }>,
+  fixes: Record<string, OccupantFix>,
 ): Record<string, string[]> {
   const out: Record<string, string[]> = { ...occupants };
   for (const [room, fix] of Object.entries(fixes)) {
-    if (fix.vacant) {
-      delete out[room];
-      continue;
-    }
-    const people = out[room];
-    if (!people || !fix.remove?.length) continue;
-    out[room] = people.filter((p) => !fix.remove!.some((gone) => samePerson(p, gone)));
-    if (!out[room].length) delete out[room];
+    let people = fix.vacant ? [] : [...(out[room] ?? [])];
+    if (fix.remove?.length) people = people.filter((p) => !fix.remove!.some((gone) => samePerson(p, gone)));
+    for (const name of fix.add ?? []) if (!people.some((have) => samePerson(have, name))) people.push(name);
+    if (people.length) out[room] = people;
+    else delete out[room];
   }
   return out;
 }
