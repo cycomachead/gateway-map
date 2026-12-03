@@ -1,4 +1,4 @@
-"""Run the whole trace: PDF -> geometry -> rooms -> TypeScript.
+"""Run the raster trace: PDF -> geometry -> rooms (emit.py then writes data/shapes).
 
 Usage: python3 gen.py <pdf dir> <workdir> [floor ids...]
 The PDFs use the source filenames in floors.py (floorplan_floor-*_2025-10-02.pdf). Geometry JSON

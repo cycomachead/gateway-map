@@ -1,0 +1,1091 @@
+# Floor 3: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-3.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+3002:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+3004:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+3005:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+3007:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+3111:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Aditya Guntuboyina
+  tags: [faculty]
+
+3112:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Denise Yee
+    - Natalie Poulos
+
+3113:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Ryan Tibshirani
+  tags: [faculty]
+
+3114:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Caterina Oreglia
+
+3115:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Will Fithian
+  tags: [faculty]
+
+3116:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Oliver Alday
+
+3117:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Peng Ding
+  tags: [faculty]
+
+3118:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Ryan Lovett
+
+3119:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Bin Yu
+  tags: [faculty]
+
+3121:
+  name: Office
+  type: office
+  department: STAT
+  tags: [faculty]
+
+3123:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Ani Adhikari
+  tags: [faculty]
+
+3125:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Alex Strang
+  tags: [faculty]
+
+3126:
+  name: Office
+  type: office
+  department: STAT
+
+3128:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Michael Mahoney
+    - Jon McAuliffe
+
+3130:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+3131:
+  name: General Lab
+  type: lab
+  caption: true
+  department: STAT
+
+3136:
+  name: Focus Room
+  type: focus
+
+3138:
+  name: Focus Room
+  type: focus
+
+3139:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Andrew Bray
+  tags: [faculty]
+
+3141:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Fernando Perez
+  tags: [faculty]
+
+3143:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Ryan Giordano
+  tags: [faculty]
+
+3144:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Chris Paciorek
+
+3145:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Josh Grossman
+  tags: [faculty]
+
+3146:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Jeremy Sanchez-Trujillo
+    - Everett Wetchler
+
+3147:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Philip Stark
+  tags: [faculty]
+
+3148:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Shobhana Stoyanov
+    - Gaston Sanchez
+
+3150:
+  name: Front Porch
+  type: open
+  tags: [open plan]
+
+3151:
+  name: Huddle Room
+  type: meeting
+
+3152:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Adam Lucas
+    - Andrea Massari
+
+3154:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Cen Wu
+    - Logan Brooks
+
+3156:
+  name: Office
+  type: office
+  department: STAT
+
+3158:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Dhruv Rohatgi
+    - Jiawei Ge
+    - Ian Waudby-Smith
+
+3160:
+  name: Open Office
+  type: open
+  department: STAT
+  tags: [open plan]
+
+3161:
+  name: Small Meeting Room
+  type: meeting
+  caption: true
+
+3163:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3165:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3167:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3169:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3171:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Irene Chen
+  tags: [faculty]
+
+3173:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Adam Yala
+  tags: [faculty]
+
+3180:
+  name: Open Office
+  type: open
+  department: BIDMaP
+  tags: [open plan]
+
+3181:
+  name: Focus Room
+  type: focus
+
+3183:
+  name: Focus Room
+  type: focus
+
+3184:
+  name: General Lab
+  type: lab
+  caption: true
+  department: CPH
+
+3185:
+  name: Office
+  type: office
+  department: STAT
+
+3187:
+  name: Office
+  type: office
+  department: STAT
+
+3189:
+  name: Huddle Room
+  type: meeting
+
+3190:
+  name: Open Office
+  type: open
+  department: CPH
+  tags: [open plan]
+
+3191:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Sandya Subramanian
+  tags: [faculty]
+
+3192:
+  name: Green Lab
+  type: lab
+  caption: true
+  department: BIDMaP
+
+3193:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Ahmed Alaa
+  tags: [faculty]
+
+3195:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Ziad Obermeyer
+  tags: [faculty]
+
+3196:
+  name: Focus Room
+  type: focus
+
+3197:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3198:
+  name: Focus Room
+  type: focus
+
+3199:
+  name: Office
+  type: office
+  department: BIDMaP
+  tags: [faculty]
+
+3200:
+  name: Open Office
+  type: open
+  tags: [open plan]
+
+3201:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Rhiannon Lewis
+
+3202:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Matt Malepeai
+
+3203:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Shereda Julian
+
+3204:
+  name: Office
+  type: office
+  department: CPH
+
+3205:
+  name: Office
+  type: office
+  department: CPH
+  occupants:
+    - Kristi Leung
+
+3206:
+  name: Office
+  type: office
+  department: BIDMaP
+
+3208:
+  name: Office
+  type: office
+  department: BIDMaP
+
+3210:
+  name: Open Office
+  type: open
+  department: BIDMaP
+  tags: [open plan]
+
+3211:
+  name: Office
+  type: office
+  department: BIDMaP
+  tags: [faculty]
+
+3213:
+  name: Office
+  type: office
+  department: BIDMaP
+  tags: [faculty]
+
+3215:
+  name: Office
+  type: office
+  department: BIDMaP
+  tags: [faculty]
+
+3217:
+  name: Office
+  type: office
+  department: BIDMaP
+  tags: [faculty]
+
+3219:
+  name: Small Meeting Room
+  type: meeting
+  caption: true
+
+3220:
+  name: Open Office
+  type: open
+  department: BIDMaP
+  tags: [open plan]
+
+3222:
+  name: Huddle Room
+  type: meeting
+
+3224:
+  name: Office
+  type: office
+  department: BIDMaP
+  occupants:
+    - Sarah Jones
+
+3226:
+  name: Office
+  type: office
+  department: BIDMaP
+
+3228:
+  name: Office
+  type: office
+  department: BIDMaP
+  occupants:
+    - Sonia Chahal
+
+3310:
+  name: Masters Student Work Space
+  type: study
+  caption: true
+  department: STAT
+
+3322:
+  name: General Lab
+  type: lab
+  caption: true
+  department: STAT
+
+3324:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - David Apilado
+
+3329:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Alex Huth
+    - Liberty Hamilton
+  tags: [faculty]
+
+3330:
+  name: Open Office
+  type: open
+  department: STAT
+  tags: [open plan]
+
+3331:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Nikita Zhivotovskiy
+  tags: [faculty]
+
+3332:
+  name: Huddle Room
+  type: meeting
+
+3333:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Amanda Coston
+  tags: [faculty]
+
+3334:
+  name: Focus Room
+  type: focus
+
+3335:
+  name: Office
+  type: office
+  department: STAT
+  tags: [faculty]
+
+3336:
+  name: Focus Room
+  type: focus
+
+3337:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Sam Pimentel
+  tags: [faculty]
+
+3339:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Vadim Gorin
+  tags: [faculty]
+
+3340:
+  name: Open Office
+  type: open
+  department: STAT
+  tags: [open plan]
+
+3341:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Steve Evans
+  tags: [faculty]
+
+3342:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Alex Coughlin
+    - Dan Ackerman
+
+3343:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Shirshendu Ganguly
+  tags: [faculty]
+
+3344:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Keyla Gomez
+    - Tanisha Robinson
+
+3345:
+  name: Office
+  type: office
+  department: STAT
+  tags: [faculty]
+
+3346:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - La Shana Porlaris
+
+3348:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Susanne Kauer
+
+3350:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+3351:
+  name: Booth
+  type: focus
+
+3353:
+  name: Booth
+  type: focus
+
+3355:
+  name: Large Meeting Room
+  type: meeting
+  caption: true
+
+3360:
+  name: Open Office
+  type: open
+  department: CCB
+  tags: [open plan]
+
+3361:
+  name: Office
+  type: office
+  department: CCB
+  tags: [faculty]
+
+3363:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Sandrine Dudoit
+  tags: [faculty]
+
+3365:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Song Mei
+  tags: [faculty]
+
+3367:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Jason Lee
+  tags: [faculty]
+
+3369:
+  name: Office
+  type: office
+  department: STAT
+  tags: [faculty]
+
+3370:
+  name: Open Office
+  type: open
+  department: CCB
+  tags: [open plan]
+
+3371:
+  name: Office
+  type: office
+  department: STAT
+  tags: [faculty]
+
+3372:
+  name: Focus Room
+  type: focus
+
+3374:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Manuel Alonzo
+    - William Chen
+
+3375:
+  name: Small Meeting Room
+  type: meeting
+
+3376:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Lars Rohrbach
+
+3380:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+3383:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Haiyan Huang
+  tags: [faculty]
+
+3385:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Elizabeth Purdom
+  tags: [faculty]
+
+3386:
+  name: Huddle Room
+  type: meeting
+
+3387:
+  name: Office
+  type: office
+  department: STAT
+  occupants:
+    - Avi Feller
+    - Alan Hammond
+  tags: [faculty]
+
+3389:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+3390:
+  name: Front Porch
+  type: open
+  tags: [open plan]
+
+# "IT Help Desk" on the plan; it is ERSO's.
+3397:
+  name: ERSO IT Help Desk
+  type: service
+  icon: computer
+  caption: true
+  department: EECS
+
+3401:
+  name: Copy Room
+  type: copy
+  icon: printer
+  tags: [printer]
+
+3403:
+  name: Lactation Room
+  type: amenity
+
+3405:
+  name: Meditation Room
+  type: amenity
+
+3406:
+  name: General Lab
+  type: lab
+  caption: true
+  department: EECS
+
+3411:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3413:
+  name: Office
+  type: office
+  department: CCB
+  tags: [faculty]
+
+3415:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Yun S. Song
+  tags: [faculty]
+
+3416:
+  name: Huddle Room
+  type: meeting
+
+3417:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Allon Wagner
+  tags: [faculty]
+
+3418:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Nielsen
+    - Huelsenbeck
+
+3419:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Priya G Moorjani
+  tags: [faculty]
+
+3420:
+  name: Open Office
+  type: open
+  department: CCB
+  tags: [open plan]
+
+3430:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+3431:
+  name: Small Meeting Room
+  type: meeting
+
+3432:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Titov
+    - Wolf
+
+3434:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Lucas
+
+3435:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3436:
+  name: Office
+  type: office
+  department: CCB
+
+3437:
+  name: Office
+  type: office
+  department: CPH
+  tags: [faculty]
+
+3438:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Xuan Quach
+
+3439:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Thomas Courtade
+  tags: [faculty]
+
+3441:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Venkat Anantharam
+  tags: [faculty]
+
+3442:
+  name: Office
+  type: office
+  department: CCB
+  occupants:
+    - Kate Chase
+
+3443:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Anant Sahai
+  tags: [faculty]
+
+3445:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Kannan Ramchandran
+  tags: [faculty]
+
+3447:
+  name: Small Meeting Room
+  type: meeting
+
+3448:
+  name: Focus Room
+  type: focus
+  department: CCB
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+piazza-1:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+piazza-2:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+atrium-stair-west:
+  name: Atrium Stair down to Floor 2
+  type: circulation
+  icon: stairs
+  label: Down
+  tags: [stairs]
+
+atrium-stair-east:
+  name: Atrium Stair up to Floor 4
+  type: circulation
+  icon: stairs
+  label: Up
+  tags: [stairs]
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+sw-stair:
+  name: Southwest Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+atrium:
+  name: Atrium
+  type: circulation
+  tags: [open to below]
+
+ne-restroom:
+  name: Men's Restroom
+  type: service
+  icon: man
+  wing: Northeast
+
+ne-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  wing: Northeast
+  tags: [all gender]
+
+east-stair:
+  name: East Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+sw-restroom:
+  name: Women's Restroom
+  type: service
+  icon: woman
+
+sw-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+west-stair:
+  name: West Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]

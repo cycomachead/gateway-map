@@ -4,7 +4,7 @@
 floor, `tools/trace_colour/shapes/floor-<label>.json` in the sheet's PDF points: the regions
 of the piazzas' gold as smooth polygons (straight edges and arcs, the furniture ignored) and,
 where the picture is cut out along the building, its footprint. The CAD sheets draw no line
-around a piazza (it is a patch of floor, not a room), so `emit_ts.py` takes these shapes:
+around a piazza (it is a patch of floor, not a room), so `emit.py` takes these shapes:
 
 * `plan` pairs every gold region with the room of the CAD trace it lies on. A room the plan
   names a piazza or open study space takes the region as its shape, unless floors.py draws

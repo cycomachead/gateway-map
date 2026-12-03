@@ -1,0 +1,372 @@
+# Floor 5: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-5.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+5113:
+  name: Large Meeting Room
+  type: meeting
+  caption: true
+  department: CDSS Dean's Office
+
+5140:
+  name: Front Porch
+  type: open
+  caption: true
+  department: CDSS Dean's Office
+  tags: [open plan]
+
+5142:
+  name: Small Meeting Room
+  type: meeting
+  department: CDSS Dean's Office
+
+5148:
+  name: Storage
+  type: service
+
+5149:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  tags: [faculty]
+
+5152:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Cheryl Martinez
+    - Victoria Mariolle
+
+5153:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Tiffany Lohwater
+  tags: [faculty]
+
+5157:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Meredith Lee
+  tags: [faculty]
+
+5161:
+  name: Focus Room
+  type: focus
+  department: CDSS Dean's Office
+
+5162:
+  name: Huddle Room
+  type: meeting
+  department: CDSS Dean's Office
+
+5163:
+  name: Focus Room
+  type: focus
+  department: CDSS Dean's Office
+
+5165:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Heidi Green
+  tags: [faculty]
+
+5167:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Adrian Hill
+  tags: [faculty]
+
+5169:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Robbie Powers
+  tags: [faculty]
+
+5171:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Narges Norouzi
+  tags: [faculty]
+
+5172:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Julie Niedermayer
+
+5173:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Sandrine Dudoit
+  tags: [faculty]
+
+5174:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Rachel Crow
+
+5175:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Thao Thompson
+  tags: [faculty]
+
+5176:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Angela Gross
+
+5177:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Jennifer Chayes
+  tags: [faculty]
+
+5178:
+  name: Small Meeting Room
+  type: meeting
+  department: CDSS Dean's Office
+
+5300:
+  name: Event Space
+  type: amenity
+  tags: [events, oval]
+
+5310:
+  name: Extra Large Meeting Room
+  type: meeting
+  caption: true
+
+5320:
+  name: Extra Large Meeting Room
+  type: meeting
+  caption: true
+
+5327:
+  name: Green Room
+  type: amenity
+
+5360:
+  name: Extra Large Meeting Room
+  type: meeting
+  caption: true
+
+5370:
+  name: Extra Large Meeting Room
+  type: meeting
+  caption: true
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+terrace:
+  name: Roof Terrace
+  type: open
+  label: Terrace
+  tags: [open plan]
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+sw-stair:
+  name: Southwest Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+men-restroom:
+  name: Men's Restroom
+  type: service
+  icon: man
+  label: "Men's\nRestroom"
+
+women-restroom:
+  name: Women's Restroom
+  type: service
+  icon: woman
+  label: "Women's\nRestroom"
+
+skylight:
+  name: Atrium Skylight
+  type: circulation
+  label: Skylight
+
+social-kitchen:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  label: "Social\nKitchen"
+
+west-stair:
+  name: West Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+single-restroom-1:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+single-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+# ---- Rooms the plans leave without a number or a name ----
+# They are drawn but not listed. Give one a `name` and it joins the room list and the search.
+
+room-1:
+  type: service
+
+room-2:
+  type: service
+
+room-3:
+  type: service
+
+room-4:
+  type: service
+
+room-5:
+  type: service
+
+room-6:
+  type: service
+
+room-7:
+  type: service
+
+room-8:
+  type: service
+
+room-9:
+  type: service
+
+room-10:
+  type: service
+
+room-11:
+  type: service
+
+room-12:
+  type: service
+
+room-13:
+  type: service
+
+room-14:
+  type: service
+
+room-15:
+  type: service
+
+room-16:
+  type: service
+
+room-17:
+  type: service
+
+room-18:
+  type: service
+
+room-19:
+  type: service
+
+room-20:
+  type: service
+
+room-21:
+  type: service
+
+room-22:
+  type: service
+
+room-23:
+  type: service
+
+room-24:
+  type: service
+
+room-25:
+  type: service
+
+room-26:
+  type: service
+
+room-27:
+  type: service

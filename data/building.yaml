@@ -1,0 +1,81 @@
+# The building as a whole. The rooms are in rooms/, their shapes in shapes/ (one file per floor,
+# named floor-<label>.yaml). See README.md in this directory.
+name: Gateway
+
+# Bottom floor first. `id` is the floor in page addresses (/floor-0); `label` is what the floor
+# buttons say, and names the floor's files (LL → rooms/floor-ll.yaml, shapes/floor-ll.yaml).
+floors:
+  - { id: "0", label: LL }
+  - { id: "1", label: "1" }
+  - { id: "2", label: "2" }
+  - { id: "3", label: "3" }
+  - { id: "4", label: "4" }
+  - { id: "5", label: "5" }
+
+# The floor shown when the site opens: the street-level entrance floor.
+default_floor: "1"
+
+# Which wing a numbered room is in, by the hundreds digit of its room number (4123 → 1 →
+# Northeast). Lower Level rooms (B1040) are in neither. A room without a number says
+# `wing:` itself in its rooms file.
+wings:
+  Northeast: [1, 2]
+  Southwest: [3, 4]
+
+# The departments a room can be assigned to, under the short name the rooms files use
+# (`department: EECS`). `name` is the department's full name and `url` its website; leave
+# out what a department does not have. A room's `department:` must be one of these short
+# names, so a typo is caught: add an entry here for a new department.
+departments:
+  BIDMaP:
+    name: Bakar Institute of Digital Materials for the Planet
+    url: https://bidmap.berkeley.edu
+  BIDS:
+    name: Berkeley Institute for Data Science
+    url: https://bids.berkeley.edu
+  CCB:
+    name: Center for Computational Biology
+    url: https://ccb.berkeley.edu
+  CDSS:
+    name: College of Computing, Data Science, and Society
+    url: https://cdss.berkeley.edu
+  CDSS Dean's Office:
+  CLTC:
+    name: Center for Long-Term Cybersecurity
+    url: https://cltc.berkeley.edu
+  CPH:
+    name: Computational Precision Health
+    url: https://computationalhealth.berkeley.edu
+  D-Lab:
+    url: https://dlab.berkeley.edu
+  DSUS:
+    name: Data Science Undergraduate Studies
+    url: https://cdss.berkeley.edu/dsus
+  EECS:
+    name: Department of Electrical Engineering and Computer Sciences
+    url: https://eecs.berkeley.edu
+  EVCP Energy, Climate, and Environment:
+    name: Office of the Associate Provost for Energy, Climate, and Environment
+  Master in Machine Learning:
+    name: Master of Artificial Intelligence and Machine Learning (MAIML)
+    url: https://cdss.berkeley.edu/academics/graduate-education/master-artificial-intelligence-and-machine-learning
+  Proposed IDSI:
+  STAT:
+    name: Department of Statistics
+    url: https://statistics.berkeley.edu
+  Unassigned:
+  Vacant:
+
+# The box every floor is drawn in, in PDF points of the upper-floor CAD sheets. `origin` is
+# the sheet point at the box's top-left corner; only the tracing tools use it (it lets one
+# floor be traced again without moving the others).
+frame: { width: 3182, height: 1591, origin: [58, 424] }
+
+# Streets next to the building, drawn on every floor for orientation. Hearst Avenue runs
+# along the north facades: its centre line is a gentle arc following them, set back by the
+# sidewalk. Placed by hand.
+streets:
+  - id: hearst
+    name: Hearst Avenue
+    width: 110
+    path: [[-120, 484, -0.0348], [3260, -321]]

@@ -1,0 +1,1107 @@
+# Floor 4: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-4.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+4002:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+4004:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+4005:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+4007:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+4111:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John DeNero
+  tags: [faculty]
+
+4112:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Christina Teller
+    - Brandylin Buckley
+
+4113:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Lisa Yan
+  tags: [faculty]
+
+4114:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Eric Van Dusen
+
+4115:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+4116:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Peyrin Kao
+
+4117:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Kay Ousterhout
+  tags: [faculty]
+
+4118:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Michael Ball
+
+4119:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Manuel Sabin
+  tags: [faculty]
+
+4121:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Armando Fox
+  tags: [faculty]
+
+4123:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Joshua Hug
+  tags: [faculty]
+
+4125:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Dan Garcia
+  tags: [faculty]
+
+4126:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Silas Santini
+    - Kseniya Usovich
+    - Edwin Vargas Navarro
+
+4128:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Jonathan Pedroza
+    - John Lopez
+
+4130:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+4131:
+  name: General Research Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4136:
+  name: Focus Room
+  type: focus
+
+4138:
+  name: Focus Room
+  type: focus
+
+4139:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+4141:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Narges Norouzi
+  tags: [faculty]
+
+4143:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alvin Cheung
+  tags: [faculty]
+
+4144:
+  name: Office
+  type: office
+  department: EECS
+
+4145:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jonathan Shewchuk
+  tags: [faculty]
+
+4146:
+  name: Office
+  type: office
+  department: EECS
+
+4147:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - James O'Brien
+  tags: [faculty]
+
+4148:
+  name: Office
+  type: office
+  department: EECS
+
+4151:
+  name: Huddle Room
+  type: meeting
+
+4152:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Rebecca Ricksen
+
+4154:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Molly Hafer
+    - Alice Tsai
+
+4156:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Jonathan Chew
+    - Hunter Schiff
+
+4158:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+
+4160:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4161:
+  name: Small Meeting Room
+  type: meeting
+  caption: true
+
+4163:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John Wawrzynek
+  tags: [faculty]
+
+4165:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Joseph Gonzalez
+  tags: [faculty]
+
+4167:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Matei Zaharia
+  tags: [faculty]
+
+4169:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Kurt Keutzer
+  tags: [faculty]
+
+4171:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John F. Canny
+  tags: [faculty]
+
+4173:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jennifer Chayes
+  tags: [faculty]
+
+4180:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4181:
+  name: Focus Room
+  type: focus
+
+4183:
+  name: Focus Room
+  type: focus
+
+4184:
+  name: General Research Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4185:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+
+4187:
+  name: Office
+  type: office
+  department: CDSS Dean's Office
+  occupants:
+    - Polly Miller
+    - Travis Caskey
+
+4189:
+  name: Huddle Room
+  type: meeting
+
+4190:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4191:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ken Goldberg
+  tags: [faculty]
+
+4192:
+  name: General Research Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4193:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Pieter Abbeel
+  tags: [faculty]
+
+4195:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sergey Levine
+  tags: [faculty]
+
+4196:
+  name: Focus Room
+  type: focus
+
+4197:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alexandre Bayen
+  tags: [faculty]
+
+4198:
+  name: Focus Room
+  type: focus
+
+4199:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Somayeh Sojoudi
+  tags: [faculty]
+
+4200:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4201:
+  name: Office
+  type: office
+  department: EECS
+
+4202:
+  name: Office
+  type: office
+  department: EECS
+
+4203:
+  name: Office
+  type: office
+  department: EECS
+
+4204:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Savannah Scarlett
+    - Carlos Garcia
+    - Kait Guthrie
+
+4205:
+  name: Office
+  type: office
+  department: EECS
+
+4206:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Monica Aiello
+    - Pamela Ong
+
+4208:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jessica Rojas
+
+4210:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4211:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Michelle Fong
+  tags: [faculty]
+
+4213:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Julia Flinker
+  tags: [faculty]
+
+4215:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Faye Chou
+  tags: [faculty]
+
+4217:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ana Claudia Arias
+  tags: [faculty]
+
+4219:
+  name: Small Meeting Room
+  type: meeting
+  caption: true
+
+4220:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4222:
+  name: Huddle Room
+  type: meeting
+
+4224:
+  name: Huddle Room
+  type: meeting
+  department: EECS
+
+4226:
+  name: Huddle Room
+  type: meeting
+  department: EECS
+
+4228:
+  name: Huddle Room
+  type: meeting
+  department: EECS
+
+4310:
+  name: Masters Student Work Space
+  type: study
+  caption: true
+
+4322:
+  name: General Research Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4324:
+  name: Office
+  type: office
+  department: EECS
+
+4329:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ren Ng
+  tags: [faculty]
+
+4330:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4331:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Aditi Krishnapriyan
+  tags: [faculty]
+
+4332:
+  name: Huddle Room
+  type: meeting
+
+4333:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jennifer Listgarten
+  tags: [faculty]
+
+4334:
+  name: Focus Room
+  type: focus
+
+4335:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Claire Tomlin
+  tags: [faculty]
+
+4336:
+  name: Focus Room
+  type: focus
+
+4337:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jitendra Malik
+  tags: [faculty]
+
+4339:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alexei (Alyosha) Efros
+  tags: [faculty]
+
+4340:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4341:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Angjoo Kanazawa
+  tags: [faculty]
+
+4342:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Genevieve Smith
+
+4343:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Trevor Darrell
+  tags: [faculty]
+
+4344:
+  name: Office
+  type: office
+  department: EECS
+
+4345:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Roxana Infante
+    - Ami Katagiri
+  tags: [faculty]
+
+4346:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Wei Zhan
+
+4348:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Angie Abbatecola
+
+4350:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+4351:
+  name: Booth
+  type: focus
+
+4353:
+  name: Booth
+  type: focus
+
+4355:
+  name: Large Meeting Room
+  type: meeting
+  caption: true
+
+4360:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4361:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+4363:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alane Suhr
+  tags: [faculty]
+
+4365:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sewon Min
+  tags: [faculty]
+
+4367:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jacob Steinhardt
+  tags: [faculty]
+
+4369:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Dan Klein
+  tags: [faculty]
+
+4370:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4371:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Gopala Krishna Anumanchipalli
+  tags: [faculty]
+
+4374:
+  name: Office
+  type: office
+  department: EECS
+
+4375:
+  name: Small Meeting Room
+  type: meeting
+
+4376:
+  name: Office
+  type: office
+  department: EECS
+
+4380:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4382:
+  name: Focus Room
+  type: focus
+
+4383:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Benjamin Recht
+  tags: [faculty]
+
+4384:
+  name: Focus Room
+  type: focus
+
+4385:
+  name: Office
+  type: office
+  department: Vacant
+  tags: [faculty]
+
+4387:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Dawn Song
+  tags: [faculty]
+
+4389:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+4390:
+  name: Front Porch
+  type: open
+  tags: [open plan]
+
+4395:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ami Gholaminejad
+    - Sebastian Nehrdich
+    - David Allport
+
+4397:
+  name: Office
+  type: office
+  department: EECS
+
+4399:
+  name: Huddle Room
+  type: meeting
+
+4401:
+  name: Copy Room
+  type: copy
+  icon: printer
+  tags: [printer]
+
+4403:
+  name: Lactation Room
+  type: amenity
+
+4404:
+  name: Robotics Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4405:
+  name: Meditation Room
+  type: amenity
+
+4408:
+  name: Robotics Lab
+  type: lab
+  caption: true
+  department: EECS
+
+4411:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Stuart J. Russell
+  tags: [faculty]
+
+4413:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Anca Dragan
+  tags: [faculty]
+
+4414:
+  name: Huddle Room
+  type: meeting
+
+4415:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Serina Chang
+  tags: [faculty]
+
+4417:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Nika Haghtalab
+  tags: [faculty]
+
+4418:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Adriana Contreras-Sandoval
+    - Naomi Yamasaki
+
+4419:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Emma Pierson
+  tags: [faculty]
+
+4420:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4430:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+4431:
+  name: Small Meeting Room
+  type: meeting
+
+4432:
+  name: Office
+  type: office
+  department: EECS
+
+4434:
+  name: Office
+  type: office
+  department: EECS
+
+4435:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Christian Borgs
+  tags: [faculty]
+
+4436:
+  name: Office
+  type: office
+  department: EECS
+
+4437:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Peter Bartlett
+  tags: [faculty]
+
+4438:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Andrew Critch
+
+4439:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Michael Jordan
+  tags: [faculty]
+
+4441:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+4442:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Mark Nitzberg
+    - Martin Fukui
+    - Cameron Allen
+
+4443:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Gireeja Ranade
+  tags: [faculty]
+
+4445:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alex Dimakis
+  tags: [faculty]
+
+4446:
+  name: Focus Room
+  type: focus
+
+4447:
+  name: Small Meeting Room
+  type: meeting
+
+4448:
+  name: Focus Room
+  type: focus
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+piazza-1:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+piazza-2:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+atrium-stair-east:
+  name: Atrium Stair down to Floor 3
+  type: circulation
+  icon: stairs
+  label: Down
+  tags: [stairs]
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+sw-stair:
+  name: Southwest Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+atrium:
+  name: Atrium
+  type: circulation
+  tags: [open to below]
+
+ne-restroom:
+  name: Men's Restroom
+  type: service
+  icon: man
+  wing: Northeast
+
+ne-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  wing: Northeast
+  tags: [all gender]
+
+east-stair:
+  name: East Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+sw-restroom:
+  name: Women's Restroom
+  type: service
+  icon: woman
+
+sw-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+west-stair:
+  name: West Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]

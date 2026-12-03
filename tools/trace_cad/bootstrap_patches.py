@@ -1,20 +1,20 @@
-"""Seed a floor's patch file from the committed level file.
+"""Seed a floor's patch file from the committed shapes (data/shapes).
 
-Usage: python3 bootstrap_patches.py <workdir> <floor id> [--write] [--emitted <dir>]
+Usage: python3 bootstrap_patches.py <workdir> <floor id> [--write] [--emitted <data dir>]
 
-The level files hold the hand-corrected map. For every numbered room the tracer has no
+The shapes files hold the hand-corrected map. For every numbered room the tracer has no
 polygon for (see compare.py), this proposes a patch:
 
 - a room whose label sits in the corridor network (an open office, a piazza, a porch) gets
-  its level polygon as an `areas` entry;
-- an enclosed room that leaked gets `lines` for the parts of its level polygon's edges that
+  its committed polygon as an `areas` entry;
+- an enclosed room that leaked gets `lines` for the parts of its committed polygon's edges that
   cross free space (the doorway drawn without a swing, the gap at a glass front).
 
 With --emitted, the named regions (restrooms, shafts, stairs, the terrace) whose emitted
 polygon misses the committed one badly get the committed polygon as an area too.
 Without --write the proposal is printed; with it, entries are merged into
 patches/floor-<label>.json (existing entries are kept). Review the simplified drawing after
-a run: a seeded line is only as good as the level polygon it came from.
+a run: a seeded line is only as good as the committed polygon it came from.
 """
 import json
 import os
@@ -31,12 +31,13 @@ from patches import load_patches, path_for
 from walls import BORDER
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'departments'))
-from levels import flatten, read_rooms  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..'))
+import mapdata  # noqa: E402
+from mapdata import flatten, read_rooms  # noqa: E402
 
 OPEN_CATEGORIES = {'open', 'piazza', 'informal', 'porch', 'lounge', 'study', 'amenity'}
 MIN_SEAL = 2.0  # pt; shorter uncovered pieces are corners, not gaps
-GOOD = 0.9      # a room matching the level file this well needs no patch
+GOOD = 0.9      # a room matching the committed shape this well needs no patch
 NAMED_GOOD = 0.6  # a named region (a core) this close keeps its traced shape: the trace is often the better one
 
 
@@ -68,19 +69,19 @@ def propose(workdir, fid):
         poly = Polygon([to_sheet(x, y) for x, y in flatten(r['polygon'])]).buffer(0)
         if poly.is_empty:
             continue
-        # the level polygon in sheet points, arcs kept (a bulge survives a similarity)
+        # the committed polygon in sheet points, arcs kept (a bulge survives a similarity)
         drawn = [[round(v, 1) for v in to_sheet(pt[0], pt[1])] + ([round(pt[2], 4)] if len(pt) > 2 and pt[2] else []) for pt in r['polygon']]
         # open-plan areas, pods (a booth's walls are furniture-thick and its front open) and
-        # rooms whose label stands outside them are drawn by their level polygon
+        # rooms whose label stands outside them are drawn by their committed polygon
         label_outside = rid in label_at and not poly.buffer(2).contains(label_at[rid])
-        name = (r['extra'].get('name') or '').upper()
+        name = r['name'].upper()
         # ... and rooms the floor config lists as `quad` whose walls bow (the social kitchen)
-        if r['category'] in OPEN_CATEGORIES or 'BOOTH' in name or (r['extra'].get('tags') and 'open plan' in r['extra']['tags']) or label_outside or rid in cfg['quad']:
+        if r['category'] in OPEN_CATEGORIES or 'BOOTH' in name or 'open plan' in r['tags'] or label_outside or rid in cfg['quad']:
             if rid not in patches['areas']:
                 areas[rid] = drawn if (rid in cfg['quad'] or 'BOOTH' in name or label_outside) else [[round(x, 1), round(y, 1)] for x, y in poly.exterior.coords[:-1]]
             continue
         # an enclosed room that leaked, or shares its face with a neighbour: the edges of its
-        # level polygon that run through free space are the gaps to seal. A room traced on
+        # committed polygon that run through free space are the gaps to seal. A room traced on
         # its own but shaped differently is not a gap (its swing area, a notch), so no line.
         if row[2] != 'missing' and rid not in shared:
             continue
@@ -95,7 +96,7 @@ def propose(workdir, fid):
                     # reach 3 pt into the walls at both ends so the painted line meets them
                     ux, uy = (x1 - x0) / piece.length, (y1 - y0) / piece.length
                     x0, y0, x1, y1 = x0 - 3 * ux, y0 - 3 * uy, x1 + 3 * ux, y1 + 3 * uy
-                    lines.append([round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1), f'{rid}: sealed from level{fid}.ts'])
+                    lines.append([round(x0, 1), round(y0, 1), round(x1, 1), round(y1, 1), f'{rid}: sealed from data/shapes'])
     return areas, lines
 
 
@@ -105,11 +106,9 @@ def propose_named(emitted_dir, fid):
     from difflevels import rooms_of, shape
     cfg = FLOORS[fid]
     number_re = re.compile(cfg['number_re'])
-    old_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'data', 'gateway', f'level{fid}.ts')
-    new_path = os.path.join(emitted_dir, f'level{fid}.ts')
-    if not os.path.exists(new_path):
+    if not os.path.exists(mapdata.shapes_path(fid, emitted_dir)):
         return {}
-    old, new = rooms_of(old_path), rooms_of(new_path)
+    old, new = rooms_of(mapdata.DATA, fid), rooms_of(emitted_dir, fid)
     patches = load_patches(fid)
     to_sheet = frame_to_sheet(fid)
     areas = {}

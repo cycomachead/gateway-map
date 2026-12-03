@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { OCCUPANTS } from '../../src/data/gateway/occupants';
-import { SHEET_OCCUPANTS } from '../../src/data/gateway/sheet_occupants';
-import { OCCUPANT_FIXES } from '../../src/data/gateway/occupant_fixes';
-import { fixOccupants, mergeOccupants } from '../../src/data/occupants';
+import { readBuildingData } from '../../tools/site-data/read.ts';
 
-// Faculty names come from the EECS directory via tools/faculty/import_faculty.py; the
-// tests follow whatever that file holds, so they pass on a fresh (empty) import as well.
-const entries = Object.entries(OCCUPANTS).filter(([, names]) => names.length);
-const [room, names] = entries[0] ?? ['', []];
+// Who sits where is written in data/rooms/floor-*.yaml (`occupants:` under a room). The tests
+// follow whatever the files hold, so they keep passing as people move.
+const spaces = readBuildingData().data?.spaces ?? [];
+const numbered = (id: string) => /^\d-\d{4}$/.test(id);
+const office = spaces.find((s) => s.occupants?.length && numbered(s.id));
+const shared = spaces.find((s) => (s.occupants?.length ?? 0) > 1 && numbered(s.id));
+const spaceId = office?.id ?? '';
+const room = spaceId.split('-')[1] ?? '';
+const names = office?.occupants ?? [];
 const name = names[0] ?? '';
-const floor = room.replace(/^[A-Z]/, '')[0];
-const spaceId = floor ? `${floor === 'B' ? '0' : floor}-${room.toLowerCase()}` : '';
 
-test.describe('faculty offices', () => {
-  test.skip(!room, 'no occupants are listed in src/data/gateway/occupants.ts');
+test.describe('offices with occupants', () => {
+  test.skip(!office, 'no room in data/rooms lists occupants');
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -52,91 +52,14 @@ test.describe('faculty offices', () => {
   });
 });
 
-test('every room in the directory is on the map', async ({ page }) => {
-  const warnings: string[] = [];
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') warnings.push(msg.text());
-  });
-  await page.goto('/');
+test('a shared office lists its occupants as the data file does, in that order', async ({ page }) => {
+  test.skip(!shared, 'no room lists more than one occupant');
+  await page.goto(`/floor-${shared!.floorId}?room=${shared!.id}`);
   await page.waitForSelector('#map [data-space-id]');
-  expect(warnings.filter((w) => w.includes('Occupants listed for room'))).toEqual([]);
+  const listed = (await page.locator('#panel .occupants').innerText()).split('\n').map((s) => s.trim()).filter(Boolean);
+  expect(listed).toEqual(shared!.occupants);
 });
 
-// The names written on the colour space-assignment sheets (tools/departments/import_names.py)
-// fill in the offices the directory does not cover and are merged under it elsewhere.
-const merged = mergeOccupants(OCCUPANTS, SHEET_OCCUPANTS);
-const sheetOnly = Object.keys(SHEET_OCCUPANTS).find((r) => !OCCUPANTS[r]?.length && /^\d{4}$/.test(r));
-const shared = Object.keys(SHEET_OCCUPANTS).find((r) => OCCUPANTS[r]?.length && /^\d{4}$/.test(r));
-
-test.describe('offices named on the space-assignment sheets', () => {
-  test.skip(!sheetOnly, 'no sheet-only office in src/data/gateway/sheet_occupants.ts');
-
-  test('an office the directory does not list shows the names from the sheet', async ({ page }) => {
-    await page.goto(`/floor-${sheetOnly![0]}?room=${sheetOnly![0]}-${sheetOnly}`);
-    await page.waitForSelector('#map [data-space-id]');
-    await expect(page.locator('#panel h2')).toContainText(sheetOnly!);
-    for (const name of SHEET_OCCUPANTS[sheetOnly!]) await expect(page.locator('#panel .occupants')).toContainText(name);
-  });
-
-  test('a person named by both the directory and the sheet is listed once', async ({ page }) => {
-    test.skip(!shared, 'no office is in both lists');
-    await page.goto(`/floor-${shared![0]}?room=${shared![0]}-${shared}`);
-    await page.waitForSelector('#map [data-space-id]');
-    const listed = (await page.locator('#panel .occupants').innerText()).split('\n').map((s) => s.trim()).filter(Boolean);
-    expect(listed).toEqual(merged[shared!]);
-    expect(listed.length).toBeLessThanOrEqual(OCCUPANTS[shared!].length + SHEET_OCCUPANTS[shared!].length);
-  });
-});
-
-// Hand corrections (src/data/gateway/occupant_fixes.ts) run after the merge: `remove` drops
-// people, `add` puts people in, so a move is a remove in one room and an add in another.
-test.describe('hand corrections to occupants', () => {
-  test('fixOccupants removes, adds without duplicates, and empties rooms', () => {
-    const fixed = fixOccupants(
-      { '1': ['Ann Lee', 'Bo Chan'], '2': ['Cy Ode'], '3': ['Di Fox'] },
-      {
-        '1': { remove: ['Bo Chen'], add: ['Ed Moy', 'Ann Lee'] },
-        '2': { remove: ['Cy Ode'] },
-        '3': { vacant: true, add: ['Fay Wu'] },
-        '4': { add: ['Gus Ito'] },
-      },
-    );
-    expect(fixed).toEqual({ '1': ['Ann Lee', 'Ed Moy'], '3': ['Fay Wu'], '4': ['Gus Ito'] });
-  });
-
-  const fixedTable = fixOccupants(merged, OCCUPANT_FIXES);
-  const added = Object.entries(OCCUPANT_FIXES).flatMap(([r, fix]) => (fix.add ?? []).map((who) => [r, who] as const));
-
-  for (const [r, who] of added) {
-    test(`${who} is listed in ${r}, and search finds them there`, async ({ page }) => {
-      const id = `${r[0]}-${r.toLowerCase()}`;
-      await page.goto(`/floor-${r[0]}?room=${id}`);
-      await page.waitForSelector('#map [data-space-id]');
-      const listed = (await page.locator('#panel .occupants').innerText()).split('\n').map((s) => s.trim()).filter(Boolean);
-      expect(listed).toEqual(fixedTable[r]);
-      expect(listed).toContain(who);
-
-      const input = page.getByRole('searchbox', { name: 'Search spaces' });
-      await input.fill(who);
-      const hits = page.locator('.search__hit');
-      await expect(hits.first()).toContainText(r);
-      await expect(hits.first().locator('.search__who')).toContainText(who);
-      // Nobody added by hand is still shown in another room.
-      for (const other of Object.keys(fixedTable)) {
-        if (other !== r) expect(fixedTable[other]).not.toContain(who);
-      }
-    });
-  }
-
-  for (const [r, fix] of Object.entries(OCCUPANT_FIXES)) {
-    for (const gone of fix.remove ?? []) {
-      test(`${gone} is no longer listed in ${r}`, async ({ page }) => {
-        await page.goto(`/floor-${r[0]}?room=${r[0]}-${r.toLowerCase()}`);
-        await page.waitForSelector('#map [data-space-id]');
-        await expect(page.locator('#panel h2')).toContainText(r);
-        const occupants = page.locator('#panel .occupants');
-        if (await occupants.count()) await expect(occupants).not.toContainText(gone);
-      });
-    }
-  }
+test('nobody is listed twice in one room', () => {
+  for (const s of spaces) expect(new Set(s.occupants ?? []).size, s.id).toBe(s.occupants?.length ?? 0);
 });

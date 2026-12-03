@@ -1,0 +1,1028 @@
+# Floor 2: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-2.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+2002:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+2004:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+2005:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+2007:
+  name: Piazza – Informal Collab
+  type: study
+  tags: [open plan]
+
+2111:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John D. Kubiatowicz
+  tags: [faculty]
+
+2112:
+  name: Office
+  type: office
+  department: EECS
+
+2113:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Avishay Tal
+  tags: [faculty]
+
+2114:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ivan Ortega
+
+2115:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Alistair Sinclair
+  tags: [faculty]
+
+2116:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John Kuroda
+
+2117:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Prasad Raghavendra
+  tags: [faculty]
+
+2118:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Kattt Atchley
+
+2119:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John Wright
+  tags: [faculty]
+
+2121:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Jelani Nelson
+  tags: [faculty]
+
+2123:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Venkatesan Guruswami
+  tags: [faculty]
+
+2125:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Henry Corrigan-Gibbs
+  tags: [faculty]
+
+2126:
+  name: Office
+  type: office
+  department: EECS
+
+2128:
+  name: Office
+  type: office
+  department: EECS
+
+2130:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+2133:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+2136:
+  name: Focus Room
+  type: focus
+
+2138:
+  name: Focus Room
+  type: focus
+
+2139:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - David Wagner
+  tags: [faculty]
+
+2141:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ion Stoica
+  tags: [faculty]
+
+2143:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Raluca Ada Popa
+  tags: [faculty]
+
+2144:
+  name: Office
+  type: office
+  department: EECS
+
+2145:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Natacha Crooks
+  tags: [faculty]
+
+2146:
+  name: Office
+  type: office
+  department: EECS
+
+2147:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Koushik Sen
+  tags: [faculty]
+
+2148:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Kostadin Ilov
+
+2150:
+  name: Front Porch
+  type: open
+  caption: true
+  tags: [open plan]
+
+2151:
+  name: Huddle Room
+  type: meeting
+
+2152:
+  name: Office
+  type: office
+  department: EECS
+
+2154:
+  name: Office
+  type: office
+  department: EECS
+
+2156:
+  name: Office
+  type: office
+  department: EECS
+
+2158:
+  name: Office
+  type: office
+  department: EECS
+
+2160:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2161:
+  name: Small Meeting Room
+  type: meeting
+  caption: true
+
+2163:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+2165:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Aditya Parameswaran
+  tags: [faculty]
+
+2167:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Eric Paulos
+  tags: [faculty]
+
+2169:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sarah Chasins
+  tags: [faculty]
+
+2171:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Björn Hartmann
+  tags: [faculty]
+
+2173:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Amy Pavel
+  tags: [faculty]
+
+2180:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2181:
+  name: Focus Room
+  type: focus
+
+2183:
+  name: Focus Room
+  type: focus
+
+2184:
+  name: HCI Lab
+  type: lab
+  caption: true
+  department: EECS
+
+2185:
+  name: Office
+  type: office
+  department: EECS
+
+2187:
+  name: Office
+  type: office
+  department: EECS
+
+2189:
+  name: Huddle Room
+  type: meeting
+
+2190:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2191:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Satish Rao
+  tags: [faculty]
+
+2192:
+  name: HCI Studies Lab
+  type: lab
+  caption: true
+  department: EECS
+
+2193:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Rishabh Iyer
+  tags: [faculty]
+
+2195:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Scott Shenker
+  tags: [faculty]
+
+2196:
+  name: Focus Room
+  type: focus
+
+2197:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sylvia Ratnasamy
+  tags: [faculty]
+
+2198:
+  name: Focus Room
+  type: focus
+
+2199:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Lijie Chen
+  tags: [faculty]
+
+2200:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2201:
+  name: Office
+  type: office
+  department: EECS
+
+2202:
+  name: Office
+  type: office
+  department: EECS
+
+2203:
+  name: Office
+  type: office
+  department: EECS
+
+2204:
+  name: Office
+  type: office
+  department: EECS
+
+2205:
+  name: Office
+  type: office
+  department: EECS
+
+2206:
+  name: Office
+  type: office
+  department: EECS
+
+2208:
+  name: Office
+  type: office
+  department: EECS
+
+2210:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2211:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sanjam Garg
+  tags: [faculty]
+
+2213:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Umesh Vazirani
+  tags: [faculty]
+
+2215:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Shafi Goldwasser
+  tags: [faculty]
+
+2217:
+  name: Office
+  type: office
+  department: EECS
+  tags: [faculty]
+
+2219:
+  name: Small Meeting Room
+  type: meeting
+
+2220:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2222:
+  name: Office
+  type: office
+  department: EECS
+
+2224:
+  name: Office
+  type: office
+  department: EECS
+
+2226:
+  name: Office
+  type: office
+  department: EECS
+
+2228:
+  name: Huddle Room
+  type: meeting
+
+2310:
+  name: Masters Student Work Space
+  type: study
+  caption: true
+  department: Master in Machine Learning
+
+2322:
+  name: Assembly Lab
+  type: lab
+  caption: true
+  department: EECS
+
+2329:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2330:
+  name: Open Office
+  type: open
+  department: Proposed IDSI
+  tags: [open plan]
+
+2331:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2332:
+  name: Huddle Room
+  type: meeting
+  department: Proposed IDSI
+
+2333:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2334:
+  name: Focus Room
+  type: focus
+  department: Proposed IDSI
+
+2335:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2336:
+  name: Focus Room
+  type: focus
+  department: Proposed IDSI
+
+2337:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2339:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2340:
+  name: Open Office
+  type: open
+  department: Proposed IDSI
+  tags: [open plan]
+
+2341:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2342:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2343:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2344:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2345:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2346:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2350:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+2355:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+2360:
+  name: Open Office
+  type: open
+  department: Proposed IDSI
+  tags: [open plan]
+
+2361:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2363:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2364:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2365:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2366:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2367:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2369:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2370:
+  name: Open Office
+  type: open
+  department: Proposed IDSI
+  tags: [open plan]
+
+2371:
+  name: Office
+  type: office
+  department: EVCP Energy, Climate, and Environment
+  tags: [faculty]
+
+2374:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2375:
+  name: Office
+  type: office
+  department: EVCP Energy, Climate, and Environment
+  tags: [faculty]
+
+2376:
+  name: Office
+  type: office
+  department: EVCP Energy, Climate, and Environment
+
+2380:
+  name: Open Office
+  type: open
+  department: EVCP Energy, Climate, and Environment
+  tags: [open plan]
+
+2382:
+  name: Phone Room
+  type: focus
+  department: Proposed IDSI
+
+2383:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2384:
+  name: Focus Room
+  type: focus
+  department: Proposed IDSI
+
+2385:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2386:
+  name: Huddle Room
+  type: meeting
+  department: Proposed IDSI
+
+2387:
+  name: Office
+  type: office
+  department: Proposed IDSI
+  tags: [faculty]
+
+2389:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+2390:
+  name: Front Porch
+  type: open
+  caption: true
+
+2395:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2397:
+  name: Office
+  type: office
+  department: Proposed IDSI
+
+2401:
+  name: Copy Room
+  type: copy
+  icon: printer
+  tags: [printer]
+
+2403:
+  name: Lactation Room
+  type: amenity
+
+2404:
+  name: General Lab
+  type: lab
+  caption: true
+  department: EECS
+
+2405:
+  name: Meditation Room
+  type: amenity
+
+2408:
+  name: General Lab
+  type: lab
+  caption: true
+  department: EECS
+
+2411:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - David E. Culler
+    - Susan L. Graham
+  tags: [faculty]
+
+2413:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Sophia Shao
+  tags: [faculty]
+
+2414:
+  name: Focus Room
+  type: focus
+
+2415:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - James Demmel
+  tags: [faculty]
+
+2416:
+  name: Focus Room
+  type: focus
+
+2417:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Katherine A. Yelick
+  tags: [faculty]
+
+2418:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Ria Briggs
+
+2419:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Christopher Fletcher
+  tags: [faculty]
+
+2420:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2430:
+  name: Open Office
+  type: open
+  department: EECS
+  tags: [open plan]
+
+2431:
+  name: Small Meeting Room
+  type: meeting
+
+2434:
+  name: Office
+  type: office
+  department: EECS
+
+2435:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Max Willsey
+  tags: [faculty]
+
+2436:
+  name: Office
+  type: office
+  department: EECS
+
+2437:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - John Wawrzynek
+  tags: [faculty]
+
+2438:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Tamille Chouteau
+
+2439:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Joseph M. Hellerstein
+  tags: [faculty]
+
+2441:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Anthony D. Joseph
+  tags: [faculty]
+
+2442:
+  name: Huddle Room
+  type: meeting
+
+2443:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Krste Asanović
+  tags: [faculty]
+
+2445:
+  name: Medium Meeting Room
+  type: meeting
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+piazza-1:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+piazza-2:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+atrium-stair-west:
+  name: Atrium Stair up to Floor 3
+  type: circulation
+  icon: stairs
+  label: Up
+  tags: [stairs]
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+sw-stair:
+  name: Southwest Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+atrium:
+  name: Atrium
+  type: circulation
+  tags: [open to below]
+
+ne-restroom:
+  name: Men's Restroom
+  type: service
+  icon: man
+  wing: Northeast
+
+ne-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  wing: Northeast
+  tags: [all gender]
+
+east-stair:
+  name: East Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+ne-stair-east:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+sw-restroom:
+  name: Women's Restroom
+  type: service
+  icon: woman
+
+sw-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+west-stair:
+  name: West Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]

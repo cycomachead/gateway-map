@@ -1,0 +1,300 @@
+# Lower Level: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-ll.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+B1008:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1009:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1010:
+  name: Open Study
+  type: study
+  caption: true
+
+B1012:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1013:
+  name: Group Study
+  type: study
+  caption: true
+
+B1015:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1016:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1019:
+  name: Active Learning Classroom
+  type: classroom
+  caption: true
+
+B1022:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1023:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1026:
+  name: Classroom
+  type: classroom
+  caption: true
+
+B1030:
+  name: Open Study
+  type: study
+  caption: true
+
+B1040:
+  name: Flexible Work Area
+  type: open
+  caption: true
+
+B1040C:
+  name: Office Hours
+  type: study
+  caption: true
+
+B1040D:
+  name: Office Hours
+  type: study
+
+B1040E:
+  name: Office Hours
+  type: study
+
+B1040F:
+  name: Office Hours
+  type: study
+
+B1040G:
+  name: Office Hours
+  type: study
+
+B1040H:
+  name: Large Group Study
+  type: study
+  caption: true
+
+B1307:
+  name: Single-User Restroom
+  type: service
+  icon: all-gender
+  label: "Single\nUser"
+  tags: [all gender]
+
+B1309:
+  name: Gender Inclusive Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nInclusive"
+  tags: [all gender]
+
+B1335:
+  name: Future DAS Room
+  type: service
+  caption: true
+
+B1336:
+  name: Facility Manager Office
+  type: service
+  caption: true
+  department: CDSS
+  occupants:
+    - Sarah Pecora
+    - Aniesha Sapp
+    - Jennifer Teverbaugh
+
+B1342:
+  name: Shipping & Receiving
+  type: service
+  caption: true
+
+B1346:
+  name: Mini-MRI
+  type: lab
+  caption: true
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+main-stair:
+  name: Main Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+storage-ne:
+  name: Storage Room
+  type: service
+  label: Storage
+
+recording-studio:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [suite]
+
+# ---- Rooms the plans leave without a number or a name ----
+# They are drawn but not listed. Give one a `name` and it joins the room list and the search.
+
+room-1:
+  type: service
+
+room-2:
+  type: service
+
+room-3:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-4:
+  type: service
+
+room-5:
+  type: service
+
+room-6:
+  type: service
+
+room-7:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-8:
+  type: service
+
+room-9:
+  type: service
+
+room-10:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-11:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-12:
+  type: service
+
+room-13:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-14:
+  type: service
+
+room-15:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-16:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-17:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-18:
+  name: Recording Studio
+  type: lab
+  label: ""
+  tags: [unnumbered]
+
+room-19:
+  type: service
+
+room-20:
+  type: service
+
+room-21:
+  type: service
+
+room-22:
+  type: service
+
+room-23:
+  type: service

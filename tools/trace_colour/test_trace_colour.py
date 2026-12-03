@@ -1,7 +1,7 @@
 """Tests for the colour pass. Run from this directory: `python3 -m unittest -v`.
 
 The curve fitter and the segmentation are tested on shapes drawn here; the committed shapes
-files and the registration are checked against the pictures and the map's level files.
+files and the registration are checked against the pictures and the map's shapes (data/shapes).
 """
 import json
 import math
@@ -13,13 +13,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, '..', 'departments'))
+sys.path.insert(0, os.path.join(HERE, '..'))
 import curves  # noqa: E402
 import register  # noqa: E402
 import segment  # noqa: E402
 import trace  # noqa: E402
 from legend import FILLS, INDEX  # noqa: E402
-from levels import flatten as map_flatten  # noqa: E402  (the construction src/map/geometry.ts draws arcs with)
+from mapdata import flatten as map_flatten  # noqa: E402  (the construction src/map/geometry.ts draws arcs with)
 
 
 def area(points):

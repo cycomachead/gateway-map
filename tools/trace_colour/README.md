@@ -12,7 +12,7 @@ pictures by colour and writes, per floor, `shapes/floor-<label>.json`:
   (floors 2–4): straight facades, the curved bays as arcs, corners on the crossings of the
   facades.
 
-`tools/trace_cad/emit_ts.py` reads these files (see `tools/trace_cad/colour.py`): the plan's
+`tools/trace_cad/emit.py` reads these files (see `tools/trace_cad/colour.py`): the plan's
 piazzas (`x002`, `x004`, `x005`, `x007`, Floor 1's `1004`) take the gold region they lie on, the
 gold regions the sheets leave unlabelled become piazzas of their own (`piazza-1`, ...), and the
 traced footprint is the outline when it agrees with the CAD's. Everything with walls stays
@@ -22,7 +22,7 @@ as the CAD trace has it.
 python3 -m venv .venv && .venv/bin/pip install -r ../trace_cad/requirements.txt   # the tracer's packages
 .venv/bin/python trace.py                      # every floor -> shapes/floor-*.json   (npm run shapes)
 .venv/bin/python trace.py 3 --preview <dir>    # one floor, with pictures to check it by eye
-.venv/bin/python ../trace_cad/emit_ts.py <workdir> ../../src/data/gateway   # then emit the level files
+.venv/bin/python ../trace_cad/emit.py <workdir>   # then write data/shapes (and add new piazzas to data/rooms)
 .venv/bin/python -m unittest -v                # the tests
 ```
 
@@ -77,7 +77,7 @@ Both are 1620 × 800 and show the same drawing, but the PNGs
    the upper canvas's fit, and their footprints land on the CAD outline to within a point
    over most of their length. The pictures are upright and about 1.95 pt (Lower Level: 2.0
    pt) to the pixel. `register.py <trace_cad workdir>` refits; it reads the CAD outlines from
-   the tracer's `<pdf>_rooms.json`, never the map's level files, so nothing this pass
+   the tracer's `<pdf>_rooms.json`, never the map's own data files, so nothing this pass
    produces feeds back into it.
 6. **Curves** (`curves.fit_closed`). The contour is resampled every point, its corners found
    (a change of direction of 50° over 12 pt either way for a piazza's tip, 14° for a

@@ -1,6 +1,6 @@
 import type { Building, Door, Floor, Poi, Point, Space, SpaceIcon, Street } from '../data/types';
 import { POI_LABELS } from '../data/types';
-import { nameLines } from '../data/occupants';
+import { nameLines } from '../ui/names';
 import { labelPoint, toPath } from './geometry';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

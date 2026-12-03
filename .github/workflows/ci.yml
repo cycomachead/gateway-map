@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   test:
-    name: Typecheck, build, e2e + axe
+    name: Data check, typecheck, build, e2e + axe
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -21,6 +21,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check the map data (data/*.yaml)
+        run: npm run data:check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the import tools
+        run: |
+          pip install -r tools/requirements.txt
+          npm run test:tools
       - run: npm run typecheck
       - run: npm run build
       - name: Install Playwright browsers

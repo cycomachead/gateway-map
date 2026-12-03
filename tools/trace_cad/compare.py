@@ -1,8 +1,8 @@
-"""Parity of a traced floor against the committed level file.
+"""Parity of a traced floor against the committed shapes.
 
 Usage: python3 compare.py <workdir> <floor id> [--all]
 
-Every numbered room of src/data/gateway/level<id>.ts is matched by id with the room in
+Every numbered room of data/shapes/floor-<label>.yaml is matched by id with the room in
 <workdir>/<pdf>_rooms.json and their overlap (IoU) reported, in the sheet's coordinates.
 Hand-drawn rooms (floors.py `hand`) are listed but not scored, and neither are the piazzas
 the emitter draws from the website plan's colours (colour.py; the CAD trace only has their
@@ -18,10 +18,10 @@ import sys
 from shapely.geometry import Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'departments'))
+sys.path.insert(0, os.path.join(HERE, '..'))
 import colour  # noqa: E402
 from floors import FLOORS  # noqa: E402
-from levels import flatten, read_origin, read_rooms  # noqa: E402
+from mapdata import flatten, read_origin, read_rooms, read_shapes  # noqa: E402
 
 THRESHOLDS = (0.95, 0.9, 0.8)
 
@@ -71,7 +71,7 @@ def report(workdir, fid, show_all=False):
         rows.append((rid, r['category'], t['kind'], g.intersection(ref).area / u if u else 0.0))
     scored = [x for x in rows if x[3] is not None]
     enclosed = [x for x in scored if x[1] != 'open']
-    print(f"floor {fid}: {len(rows)} numbered rooms in level{fid}.ts: {len(scored)} traced, "
+    print(f"floor {fid}: {len(rows)} numbered rooms in data/shapes: {len(scored)} traced, "
           f"{sum(x[2] == 'missing' for x in rows)} missing, {sum(x[2] == 'hand' for x in rows)} hand-drawn"
           + (f", {len(swept)} drawn from the plan's colours" if swept else ''))
     for thr in THRESHOLDS:
@@ -99,15 +99,9 @@ def report(workdir, fid, show_all=False):
 
 
 def read_outline(fid):
-    """The committed outline of a level, in frame coordinates (vertices may carry a bulge)."""
-    import levels
-    path = os.path.join(levels.GATEWAY, f'level{fid}.ts')
-    if not os.path.exists(path):
-        return None
-    for line in open(path):
-        if line.startswith('export const outline'):
-            return json.loads(levels._ts_to_json(line.split('=', 1)[1].rstrip().rstrip(';')))
-    return None
+    """The committed outline of a floor, in frame coordinates (vertices may carry a bulge)."""
+    shapes = read_shapes(fid)
+    return shapes['outline'] if shapes else None
 
 
 if __name__ == '__main__':

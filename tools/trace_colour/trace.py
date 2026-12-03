@@ -15,7 +15,7 @@ Per floor (see the README here for the whole pass):
    facades. That is the floor's general shape.
 
 The shapes files are written in the sheet's PDF points, like `tools/trace_cad/patches`, and are
-read by `tools/trace_cad/emit_ts.py`, which draws the piazzas from them and takes the outline
+read by `tools/trace_cad/emit.py`, which draws the piazzas from them and takes the outline
 when it agrees with the CAD's. `--preview` writes two pictures per floor for checking by eye:
 `<label>-fills.png`, the regions in the legend's colours, and `<label>-traced.png`, the traced
 shapes over the plan.

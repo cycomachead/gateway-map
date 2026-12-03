@@ -2,18 +2,27 @@
 
 `import_departments.py` reads the colour space-assignment sheets
 (`floorplans/architect-pdfs/floorplans/space-assignments_floor-{lower-level,1..5}_2026-06-21.pdf`,
-split from One Workplace's "Gateway Space Assignments w/Furniture 6/21/26") and writes
-`src/data/gateway/departments.ts`: space id → department, the legend colours, and the rooms
+split from One Workplace's "Gateway Space Assignments w/Furniture 6/21/26") and sets
+`department` on the rooms in `data/rooms/floor-*.yaml`, plus the `reservable` tag on the rooms
 the Level 1 sheet marks as reservable meeting rooms. The site shows the department in a room's
 details, under its name in the floor list and in search results, and finds rooms by it.
 
 ```sh
-npm run departments                                    # rewrite departments.ts
-python3 tools/departments/import_departments.py <pdf dir> <out.ts>
+npm run departments                                    # update data/rooms
+npm run departments -- --dry-run                       # say what would change, write nothing
+python3 tools/departments/import_departments.py <pdf dir>
 ```
 
-Then review `git diff src/data/gateway/departments.ts` and commit. Requires `pymupdf`,
-`numpy` and `Pillow`.
+Then review `git diff data/ tools/notes/` and commit both. Requires `pymupdf`, `numpy`,
+`Pillow` and `ruamel.yaml`.
+
+Like the other imports, it passes on only what changed on the sheets since its last run
+(`tools/notes/space-assignment-departments.json` remembers what they said). A room's
+department follows the sheets while nobody has changed it; one corrected by hand in the YAML
+stays corrected and is listed as "left as edited by hand". A department the building does
+not list yet is added to `departments:` in `data/building.yaml`, since a room's department
+must be one of that list; it is added by the short name the sheet's legend gives it, and its
+full name and website (`name:`, `url:`) are for a person to fill in there.
 
 ## How it reads the sheets
 
@@ -26,9 +35,9 @@ has no legend: its blue is taken as CDSS, like the Level 1 sheet's, which its "C
 annotation confirms; its red (shipping & receiving) is unnamed and ignored.
 
 The sheets are the same size as the plans the map is traced from and every room label sits
-on the same point, so the map's rooms (read back from `src/data/gateway/level*.ts` by
-`levels.py`, mapped into sheet points with the frame origin from `frame.ts` and, for the Lower
-Level, the tracer's registration transform) are laid straight over the shading. A room is
+on the same point, so the map's rooms (read from `data/shapes/` by `tools/mapdata.py`, mapped
+into sheet points with the frame origin from `data/building.yaml` and, for the Lower Level,
+the tracer's registration transform) are laid straight over the shading. A room is
 tagged with the department whose shading covers at least half of it; rooms covered 20–50%, or
 substantially by two colours (an open office shared by two groups), are listed on stdout for
 review. Unnumbered rooms and circulation are skipped. The sheets' line work is identical to the
@@ -49,19 +58,22 @@ line ("Initiatives  Adrian Hill") keeps the name. Roles, groups ("PhD/Postdoc", 
 Students STAT"), searches and desk numbers are dropped.
 
 ```sh
-npm run names                                          # rewrite sheet_occupants.ts
-python3 tools/departments/import_names.py <pdf dir> <out.ts>
+npm run names                                          # update data/rooms
+npm run names -- --dry-run                             # say what would change, write nothing
+python3 tools/departments/import_names.py <pdf dir>
 ```
 
-It writes `src/data/gateway/sheet_occupants.ts` (plan room number → names, spelled as the
-sheets spell them), which `building.ts` merges under the EECS directory's `occupants.ts`: the
-directory's names come first and a sheet name is added only when it names nobody already
-there (allowing a missing hyphen, a one-letter typo, "Venkat" for "Venkatesan"). Everything
-dropped from an office, and every annotation in a room that is not an office (the PI names on
-the labs, the hoteling huddle rooms, the Dean's suite's conference room), is printed for
-review; surnames written alone ("Tangherlini", "Nielsen / Huelsenbeck") are kept as the
-sheet gives them.
+It adds the names to `occupants` of the offices in `data/rooms/floor-*.yaml`, spelled as the
+sheets spell them. A sheet name is added only when it names nobody already in the room
+(allowing a missing hyphen, a one-letter typo, "Venkat" for "Venkatesan"), so a person the
+EECS directory import already put there is listed once, as the directory spells them.
+Everything dropped from an office, and every annotation in a room that is not an office (the
+PI names on the labs, the hoteling huddle rooms, the Dean's suite's conference room), is
+printed for review; surnames written alone ("Tangherlini", "Nielsen / Huelsenbeck") are kept
+as the sheet gives them.
 
-Corrections to what the sheets say (a room that is vacant, a name that moved) go in
-`src/data/gateway/occupant_fixes.ts`, kept by hand and applied after the two sources are merged;
-rerunning the importer does not touch it.
+Corrections to what the sheets say (a room that is vacant, a name that moved) are made
+directly in `data/rooms/`: delete or change the line. The importer remembers what the sheets
+said (`tools/notes/space-assignment-names.json`) and only passes on what changes on them, so
+it does not put a removed name back; it lists such names as "removed by hand" each time it
+runs.

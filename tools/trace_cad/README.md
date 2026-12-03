@@ -1,24 +1,56 @@
-# trace_cad — floor data from the CAD plan-view PDFs
+# trace_cad — room shapes from the CAD plan-view PDFs
 
-Generates `src/data/gateway/level{0..5}.ts` and `frame.ts` from the One Workplace furniture
+Writes the map's shapes, `data/shapes/floor-{ll,1..5}.yaml`, from the One Workplace furniture
 plans (`floorplan_floor-{lower-level,1,2,3,4,5}_2025-10-02.pdf`, one 48"×36" vector sheet
-each, committed in `floorplans/architect-pdfs/floorplans/`). Requires `pymupdf`, `numpy`, `opencv-python-headless`,
-`scipy`, `scikit-image`, `shapely`.
+each, committed in `floorplans/architect-pdfs/floorplans/`), and gives every room it draws for
+the first time an entry in `data/rooms/`. Requires `pymupdf`, `numpy`, `opencv-python-headless`,
+`scipy`, `scikit-image`, `shapely` and `ruamel.yaml` (`requirements.txt`).
 
-Run from `tools/trace_cad/` with a temporary workdir outside the repository. Only `gen.py`
-is slow; `emit_ts.py` runs in seconds, so tweaks to the emitter never need a re-trace. The
-piazzas and the outlines of floors 2–4 come from the website floor plans by way of
-`tools/trace_colour/` (see "Colour pass" below), which `emit_ts.py` reads.
+Run from `tools/trace_cad/` with a temporary workdir outside the repository. Only the trace
+(`gen2.py`, or the older `gen.py`) is slow; `emit.py` runs in seconds, so tweaks to the
+emitter never need a re-trace. The piazzas and the outlines of floors 2–4 come from the website
+floor plans by way of `tools/trace_colour/` (see "Colour pass" below), which `emit.py` reads.
 
 ```sh
-python3 gen.py ../../floorplans/architect-pdfs/floorplans <workdir>          # extract + segment every floor (~10 min)
-python3 gen.py ../../floorplans/architect-pdfs/floorplans <workdir> 3        # just floor 3
-python3 emit_ts.py <workdir> ../../src/data/gateway   # write the TypeScript modules (--reframe: new frame)
+python3 gen2.py ../../floorplans/architect-pdfs/floorplans <workdir>         # trace every floor (~1 min each)
+python3 gen2.py ../../floorplans/architect-pdfs/floorplans <workdir> 3       # just floor 3
+python3 emit.py <workdir>                             # write data/shapes (--reframe: new frame)
+npm run data:check                                    # from the repository root
 ```
 
-A workdir holding only some floors is fine: `emit_ts.py` then keeps the shared frame recorded in
-`frame.ts` (`FRAME` and `ORIGIN`) instead of recomputing it, so one level can be regenerated
+A workdir holding only some floors is fine: `emit.py` then keeps the shared frame recorded in
+`data/building.yaml` (`frame:`) instead of recomputing it, so one floor can be traced again
 without moving the others.
+
+## What the emitter writes, and what it leaves alone
+
+The data files are edited by people (see [`data/README.md`](../../data/README.md)), so the
+emitter is careful with them:
+
+- **Shapes** (`data/shapes/floor-*.yaml`) are rewritten for each traced floor, *except* shapes
+  somebody edited by hand since the last trace, which are kept and listed. The emitter tells
+  the two apart by the fingerprint of each shape it last wrote, in
+  `tools/notes/traced-shapes.json`. `--overwrite-edited` takes the trace everywhere; deleting
+  one room's line from the shapes file gets just that room traced again. A shape somebody
+  added for a room the trace does not find is kept too.
+- **Room entries** (`data/rooms/floor-*.yaml`) are only ever *added*: a room traced for the
+  first time gets its name, type, icon, label and tags from the plan (`category` and
+  `display_name` in `floors.py`, the `named` and `manual` entries of the floor). An entry
+  that exists is not looked at again, so a room renamed or retyped in the YAML stays that
+  way. (That is where a room whose use differs from the plan's wording is renamed; the floor
+  config no longer carries renames or icons.)
+- **Ids.** A numbered room's key is its room number. The rooms the plans leave unnumbered get
+  `room-<n>` from the emitter, which matches each against the `room-<n>` shapes already in
+  the file by where it lies, so a room keeps its id from one trace to the next and what is
+  written about it in `data/rooms/` stays with it; a room that is new takes the next number
+  never used on the floor.
+- A room that is no longer traced loses its shape. Its entry goes too if it is an unnamed
+  `room-<n>` nobody added anything to; any other entry is left and reported, and
+  `npm run data:check` will not pass until the entry is deleted or the room is drawn.
+
+`emit.py <workdir> <dir>` writes into another directory holding a copy of `data/building.yaml`:
+the plain trace, and a rooms file made from scratch with what the plans call every room.
+`difflevels.py <dir>` then diffs that against the committed data.
 
 `<workdir>` gets, per sheet, `<pdf>_geom.json` (cached vector extraction), `<pdf>_rooms.json`
 (the result) and `<pdf>_debug.png` (overlay: filled rooms, outlined open areas, red unlabelled
@@ -36,7 +68,7 @@ see `docs/superpowers/specs/2026-10-29-vector-tracer-design.md`. It needs only t
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python gen2.py ../../floorplans/architect-pdfs/floorplans <workdir>      # every floor
 .venv/bin/python gen2.py ../../floorplans/architect-pdfs/floorplans <workdir> 3    # one floor
-.venv/bin/python emit_ts.py <workdir> ../../src/data/gateway
+.venv/bin/python emit.py <workdir>
 ```
 
 Per floor, `gen2.py` runs:
@@ -71,8 +103,8 @@ Per floor, `gen2.py` runs:
    corridors and open areas is listed as `doors` (hinge, strike, open end; pairs of leaves as
    one door), with the doors the patch file names marked to be shown. A patch line is painted
    as thick as a wall, so what it closes off is never absorbed as a pocket. Writes
-   `<pdf>_rooms.json`, which `emit_ts.py` reads as before.
-4. `compare.py` — every numbered room of the committed `level*.ts` against the trace, as
+   `<pdf>_rooms.json`, which `emit.py` reads as before.
+4. `compare.py` — every numbered room of the committed shapes (`data/shapes`) against the trace, as
    IoU counts at 0.95 / 0.9 / 0.8 and the rooms below 0.8. A change to the tracer may not
    lower the counts on any floor. The piazzas the emitter draws from the website plan's
    colours (below) are listed as such and not scored, and the outline line says when the
@@ -88,12 +120,12 @@ stalls). A `terrace` area only bounds the roof deck, which is traced from its pa
 `doors` lists the doors to show (`[x, y, name]`, the detected swing nearest the point; a fourth
 value, a room's id, puts the marker on that room's edge). `guides` gives a room three points
 along its curved wall, and the room is clipped to the circle through them. `bootstrap_patches.py <workdir> <floor> --write [--emitted <dir>]`
-seeds them from the committed level file: areas for the open-plan rooms, booths and `quad`
-rooms, seal lines where a leaked or shared room's level polygon crosses free space, and
+seeds them from the committed shapes: areas for the open-plan rooms, booths and `quad`
+rooms, seal lines where a leaked or shared room's committed polygon crosses free space, and
 with `--emitted` the named regions whose emitted polygon misses the committed one badly. `preview.py <workdir> <floor> <out.png>`
-draws the trace over the simplified drawing, coloured by parity with the level file, and
-`difflevels.py <emitted dir>` diffs freshly emitted level modules against the committed ones
-(emit into a directory holding a copy of `frame.ts` so both share the frame).
+draws the trace over the simplified drawing, coloured by parity with the committed shapes, and
+`difflevels.py <emitted dir>` diffs a freshly emitted data directory against the committed one
+(emit into a directory holding a copy of `data/building.yaml` so both share the frame).
 
 ## How it works
 
@@ -245,13 +277,12 @@ draws the trace over the simplified drawing, coloured by parity with the level f
 3. `floors.py` — per-floor configuration: label style, hand seeds, gap-sealing strokes, named
    regions (identified by a point inside them), hand polygons, `manual` rooms drawn whole (a
    storage room the plan leaves blank, a suite's hall, the Southwest core's restrooms, which
-   are one shape shared by floors 2–4), boxed rooms, renamed rooms
-   (`rename`, for a room whose use differs from the plan's label), `suites`, `icons` (a pictogram for a
-   room, the help desk's computer), and the similarity transform
+   are one shape shared by floors 2–4), boxed rooms, `suites`, and the similarity transform
    that registers the Lower Level sheet (drawn at 1/8" = 1' and rotated) onto the upper-floor
    sheets; it was fitted on the six elevator shafts and has a residual below 0.1 pt. Also maps
-   the plan's room names to categories and display names.
-4. `emit_ts.py` — writes the modules. Unnumbered rooms (plans that set `unnamed`) are drawn
+   the plan's room names to categories and display names, for the entry a room gets in
+   `data/rooms/` the first time it is traced.
+4. `emit.py` — writes the shapes. Unnumbered rooms (plans that set `unnamed`) are drawn
    as the ellipse through their outline when that covers them (the oval room on the roof),
    else as their bounding rectangle when they nearly fill it, else rounded (a 9 px close then
    open drops sinks, benches and door recesses) and fitted with the simplest 4–8 corner
@@ -286,11 +317,11 @@ draws the trace over the simplified drawing, coloured by parity with the level f
    the room's id) is moved to the nearest point of that room's boundary and turned along it
    (`snap_doors`), so a suite's entrances sit on the suite as drawn. A numbered room of
    10 000 pt² or more whose name says more than its colour (not an office, open office or
-   piazza) carries the name as a `caption`, which the map draws small under the number; every
-   room of the copy category carries a printer icon, whatever the plan calls it. The atrium stairs go out as circulation spaces with an `arrow`
+   piazza) gets `caption: true` in its new entry, so the map draws its name small under the
+   number; every new room of the copy category gets a printer icon, whatever the plan calls it. The atrium stairs go out as circulation spaces with an `arrow`
    (the way they go), labelled Up or Down at the arrow's head; the atrium keeps its shape
    under them. Coordinates are PDF points of the upper-floor sheets,
-   shifted so the building starts near the origin (`frame.ts`); the frame is kept across reruns
+   shifted so the building starts near the origin (`frame:` in `data/building.yaml`); the frame is kept across reruns
    while the building still fits in it (`--reframe` recomputes it).
 
 ## Colour pass: piazzas and outlines from the website plans
@@ -300,7 +331,7 @@ areas for them, and its outline follows whatever the sheet draws outermost. The 
 plans shade every kind of space in its own colour; `tools/trace_colour/` reads them (see
 [its README](../trace_colour/README.md)) and commits `tools/trace_colour/shapes/floor-<label>.json`
 in the sheet's PDF points: the gold regions (the piazzas) as smooth polygons of straight edges
-and arcs, and for floors 2–4 the picture's footprint. `emit_ts.py` takes them through
+and arcs, and for floors 2–4 the picture's footprint. `emit.py` takes them through
 `colour.py`:
 
 - `plan` pairs each gold region with the room of the trace it lies on. A room the plan names
@@ -326,14 +357,14 @@ and arcs, and for floors 2–4 the picture's footprint. `emit_ts.py` takes them 
 
 The patch areas for the piazzas stay in `patches/`: the tracer still places the labels with
 them, and a floor without a shapes file (or a piazza without a gold region) is drawn from
-them as before. Rerun `emit_ts.py` after `tools/trace_colour/trace.py`; no re-trace is needed.
+them as before. Rerun `emit.py` after `tools/trace_colour/trace.py`; no re-trace is needed.
 
 ## Departments
 
 The colour space-assignment sheets (`space-assignments_floor-*_2026-06-21.pdf`) are the same
 line work with each department's rooms shaded; they are not traced. `tools/departments/`
-lays their shading over the emitted rooms and writes `departments.ts` (`npm run departments`),
-so rerun it after regenerating a floor.
+lays their shading over the rooms' shapes and sets each room's `department` in `data/rooms/`
+(`npm run departments`), so rerun it after retracing a floor.
 
 ## Source inventory and lower-level corrections
 
