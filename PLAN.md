@@ -73,6 +73,9 @@ Each step should leave `main` in a working, deployable state.
   `tools/trace_cad/`: rooms are flood-filled from the plan's room labels, open areas are
   partitioned between their labels, the outline is the exterior wall, and all floors share
   one coordinate frame (the Lower Level sheet is registered via the elevator shafts).
+- The piazzas and the outlines of floors 2–4 are traced from the website floor plans'
+  colours by `tools/trace_colour/` (the CAD sheets have no fills, and a piazza has no walls):
+  smooth shapes of a few arcs, the furniture ignored, fitted among the CAD rooms.
 - Room names and categories come from the plan (faculty office, focus, huddle, meeting,
   lab, open office, piazza, social kitchen ...); stairs, elevators, restrooms, the atrium and
   the lecture hall are named by hand in `tools/trace_cad/floors.py`.

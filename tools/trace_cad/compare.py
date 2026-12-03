@@ -4,8 +4,10 @@ Usage: python3 compare.py <workdir> <floor id> [--all]
 
 Every numbered room of src/data/gateway/level<id>.ts is matched by id with the room in
 <workdir>/<pdf>_rooms.json and their overlap (IoU) reported, in the sheet's coordinates.
-Hand-drawn rooms (floors.py `hand`) are listed but not scored. This is the acceptance test
-for every change to the tracer: a change may not lower the counts on any floor.
+Hand-drawn rooms (floors.py `hand`) are listed but not scored, and neither are the piazzas
+the emitter draws from the website plan's colours (colour.py; the CAD trace only has their
+patch areas). This is the acceptance test for every change to the tracer: a change may not
+lower the counts on any floor.
 """
 import json
 import math
@@ -17,6 +19,7 @@ from shapely.geometry import Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'departments'))
+import colour  # noqa: E402
 from floors import FLOORS  # noqa: E402
 from levels import flatten, read_origin, read_rooms  # noqa: E402
 
@@ -45,6 +48,8 @@ def report(workdir, fid, show_all=False):
     by_id = {r['id']: r for r in traced['rooms']}
     number_re = re.compile(cfg['number_re'])
     to_sheet = frame_to_sheet(fid)
+    shapes = colour.load(fid, cfg['label'])
+    swept = set(colour.plan(shapes, traced['rooms'], cfg)[0]) if shapes else set()
     rows = []
     for r in read_rooms(fid):
         rid = r['id'].upper()
@@ -53,6 +58,9 @@ def report(workdir, fid, show_all=False):
         ref = Polygon([to_sheet(x, y) for x, y in flatten(r['polygon'])]).buffer(0)
         if rid in cfg['hand']:
             rows.append((rid, r['category'], 'hand', None))
+            continue
+        if rid in swept:
+            rows.append((rid, r['category'], 'colour', None))
             continue
         t = by_id.get(rid)
         if t is None:
@@ -64,7 +72,8 @@ def report(workdir, fid, show_all=False):
     scored = [x for x in rows if x[3] is not None]
     enclosed = [x for x in scored if x[1] != 'open']
     print(f"floor {fid}: {len(rows)} numbered rooms in level{fid}.ts: {len(scored)} traced, "
-          f"{sum(x[2] == 'missing' for x in rows)} missing, {sum(x[2] == 'hand' for x in rows)} hand-drawn")
+          f"{sum(x[2] == 'missing' for x in rows)} missing, {sum(x[2] == 'hand' for x in rows)} hand-drawn"
+          + (f", {len(swept)} drawn from the plan's colours" if swept else ''))
     for thr in THRESHOLDS:
         print(f"  IoU >= {thr}: {sum(x[3] >= thr for x in enclosed)} of {len(enclosed)} enclosed, {sum(x[3] >= thr for x in scored)} of {len(scored)} all")
     cats = {}
@@ -84,7 +93,8 @@ def report(workdir, fid, show_all=False):
         o = traced['outlines'][0]
         g = Polygon(flatten(o)).buffer(0)
         print(f"  outline: IoU {g.intersection(ref).area / g.union(ref).area:.4f}, furthest {g.hausdorff_distance(ref):.1f} pt from the committed one, "
-              f"{len(o)} vertices ({sum(len(p) > 2 for p in o)} arcs) vs {len(committed)} ({sum(len(p) > 2 for p in committed)} arcs)")
+              f"{len(o)} vertices ({sum(len(p) > 2 for p in o)} arcs) vs {len(committed)} ({sum(len(p) > 2 for p in committed)} arcs)"
+              + (' (the committed one is the footprint traced from the website plan)' if shapes and colour.outline(shapes, traced['outlines'])[0] else ''))
     return rows
 
 

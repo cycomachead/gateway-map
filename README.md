@@ -18,6 +18,7 @@ npm run test:a11y  # just the axe accessibility scans
 npm run occupants  # re-import faculty office assignments from the EECS directory
 npm run departments  # re-import department assignments from the colour space-assignment sheets
 npm run names        # re-import the names written in offices on the colour sheets
+npm run shapes       # re-trace the piazzas and outlines from the website plans' colours
 ```
 
 ## CI and deployment
@@ -93,6 +94,18 @@ inline marks `` `code` ``, `**bold**`, `*italic*` and `[links](url)`. Inline HTM
   they touch without overlapping. All floors are drawn in one coordinate frame
   (the PDF point grid of the upper-floor sheets; the Lower Level sheet is registered onto it
   via the elevator shafts), so walls and cores line up exactly when switching floors.
+- **The piazzas and the outlines of floors 2–4 come from the website floor plans**
+  (`floorplans/architect-pdfs/lowres-website-images/*.png`), which shade every kind of space
+  in its own colour: `tools/trace_colour/` reads them by colour, gives the furniture drawn
+  on a fill to that fill, and traces each gold region (a piazza) and each floor's footprint
+  as a few straight edges and smoothly joined arcs, registered onto the CAD sheets
+  (`npm run shapes` writes `tools/trace_colour/shapes/floor-*.json`). The emitter draws the
+  plan's piazzas (`x002`, `x004`, `x005`, `x007`, `1004`) from them, adds the gold regions the
+  sheets leave unlabelled as unnumbered piazzas (`piazza-1`, ...), keeps them clear of the
+  rooms, and takes the traced footprint as the outline where it agrees with the CAD's. The
+  CAD sheets have no fills, so a piazza (a patch of floor without walls) cannot be traced
+  from them; rooms with walls stay as the CAD trace has them. See
+  [`tools/trace_colour/README.md`](./tools/trace_colour/README.md).
 - Rooms the plan does not number (stairs, elevators, restrooms, the atrium, the lecture
   hall) are named in `tools/trace_cad/floors.py`, which also maps the plan's room names to
   categories and display names. Every office is an "Office" on the map, whatever the plan
@@ -111,8 +124,9 @@ inline marks `` `code` ``, `**bold**`, `*italic*` and `[links](url)`. Inline HTM
   and wayfinding-sign photos, with extracted lower-level room numbers from the teaching PDF.
   Photos live in `floorplans/builsding-signs/`. The signs and the website plans in
   `floorplans/architect-pdfs/lowres-website-images/` show where the hallways run and how the
-  open offices are blocked out, which is what the generated open areas are checked against;
-  the photos are also a handy cross-check for room names.
+  open offices are blocked out, which is what the generated open areas are checked against
+  (the website plans are also what the piazzas and the outlines of floors 2–4 are traced
+  from, see above); the photos are also a handy cross-check for room names.
 - **Who sits where** lives in `src/data/gateway/occupants.ts`: plan room number → names. A
   room with occupants shows their names under its number on the map, in the floor list, in the
   tooltip and in the room details, and the search box finds the room by any part of a name.

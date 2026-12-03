@@ -6,7 +6,9 @@ each, committed in `floorplans/architect-pdfs/floorplans/`). Requires `pymupdf`,
 `scipy`, `scikit-image`, `shapely`.
 
 Run from `tools/trace_cad/` with a temporary workdir outside the repository. Only `gen.py`
-is slow; `emit_ts.py` runs in seconds, so tweaks to the emitter never need a re-trace.
+is slow; `emit_ts.py` runs in seconds, so tweaks to the emitter never need a re-trace. The
+piazzas and the outlines of floors 2–4 come from the website floor plans by way of
+`tools/trace_colour/` (see "Colour pass" below), which `emit_ts.py` reads.
 
 ```sh
 python3 gen.py ../../floorplans/architect-pdfs/floorplans <workdir>          # extract + segment every floor (~10 min)
@@ -72,7 +74,9 @@ Per floor, `gen2.py` runs:
    `<pdf>_rooms.json`, which `emit_ts.py` reads as before.
 4. `compare.py` — every numbered room of the committed `level*.ts` against the trace, as
    IoU counts at 0.95 / 0.9 / 0.8 and the rooms below 0.8. A change to the tracer may not
-   lower the counts on any floor.
+   lower the counts on any floor. The piazzas the emitter draws from the website plan's
+   colours (below) are listed as such and not scored, and the outline line says when the
+   committed one is the traced footprint.
 
 `patches/floor-<label>.json` holds the hand corrections, in the sheet's PDF points:
 `lines` are walls the sheet does not draw (a doorway without a swing, a gap at a glass
@@ -288,6 +292,41 @@ draws the trace over the simplified drawing, coloured by parity with the level f
    under them. Coordinates are PDF points of the upper-floor sheets,
    shifted so the building starts near the origin (`frame.ts`); the frame is kept across reruns
    while the building still fits in it (`--reframe` recomputes it).
+
+## Colour pass: piazzas and outlines from the website plans
+
+The sheets draw no line around a piazza and carry no fills, so the tracer only has the patch
+areas for them, and its outline follows whatever the sheet draws outermost. The website floor
+plans shade every kind of space in its own colour; `tools/trace_colour/` reads them (see
+[its README](../trace_colour/README.md)) and commits `tools/trace_colour/shapes/floor-<label>.json`
+in the sheet's PDF points: the gold regions (the piazzas) as smooth polygons of straight edges
+and arcs, and for floors 2–4 the picture's footprint. `emit_ts.py` takes them through
+`colour.py`:
+
+- `plan` pairs each gold region with the room of the trace it lies on. A room the plan names
+  a piazza or an open study space takes the region as its shape, unless `floors.py` draws it
+  by hand (the Lower Level's study ovals). A region no such room claims, and no room with
+  walls covers (the Flexible Work Area 1305 is shaded gold too), is a piazza of its own:
+  `piazza-1`, ... from west to east, named like the floor's numbered ones and labelled
+  "Piazza" (Floor 1: "Open Study").
+- These rooms sit out the emitter's passes (so a patch-area piazza no longer nudges or cuts
+  a neighbour) and are placed once the others are final (`place_piazzas`, `colour.place`):
+  6 pt (`colour.GAP`, about a wall's thickness: a visible gap on the map) clear of every
+  room, of the atrium's rail and stairs and of the outline; slivers under 12 pt wide between
+  a piazza and a wall it stands against are filled first, so its wall sides run parallel to
+  the CAD's walls and its open sides are the picture's; fitted with arcs again where that
+  changed it. An unnumbered room lying on a gold region (a dais drawn as a closed line) is
+  left out. The piazzas keep their place in the room list.
+- `outline` takes the traced footprint as the drawn outline when it overlaps the CAD's by
+  98% at least, and reports how far the two part. The rooms are placed against the CAD
+  outline as before (walls turned parallel to it, clipped to it), then clipped to the drawn
+  one, cut finely (a facade's long arc turns through a few degrees but stands tens of
+  points off its chord). On Floor 4 the CAD trace flattens the bowed west facade into one
+  chord 20 pt outside the wall; on Floor 3 it cuts the curved flank of the west bay straight.
+
+The patch areas for the piazzas stay in `patches/`: the tracer still places the labels with
+them, and a floor without a shapes file (or a piazza without a gold region) is drawn from
+them as before. Rerun `emit_ts.py` after `tools/trace_colour/trace.py`; no re-trace is needed.
 
 ## Departments
 
