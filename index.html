@@ -83,5 +83,17 @@
 
     <div id="announcer" class="visually-hidden" role="status"></div>
     <script type="module" src="/src/main.ts"></script>
+
+    <!-- Analytics and error reporting, shared with mball.co (_includes/scripts.html). -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V4XZDCDT5S"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-V4XZDCDT5S');
+    </script>
+
+    <script src="https://js.sentry-cdn.com/bbc854dd3750408f4d106ca4327611ed.min.js" crossorigin="anonymous"></script>
   </body>
 </html>
