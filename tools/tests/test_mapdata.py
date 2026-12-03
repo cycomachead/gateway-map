@@ -154,11 +154,13 @@ class RoomsFileTest(DataDir):
         rooms.save()
         text = self.read()
         self.assertEqual(list(mapdata.read_room_info('4', self.data)),
-                         ['4100', '4111', '4112', '4113', '4130', '4199', 'ne-stair', 'room-1', 'room-2', 'west-stair', 'room-3'])
+                         ['4100', '4111', '4112', '4113', '4130', '4199', 'ne-stair', 'west-stair', 'room-1', 'room-2', 'room-3'])
         self.assertIn('# Floor 4: a comment at the top.\n\n4100:\n  name: Lobby\n  type: circulation\n\n4111:', text)
         self.assertIn('  tags: [faculty]\n\n4112:\n  name: Office\n  type: office\n\n# vacant since the fall\n4113:', text)
         self.assertIn('  caption: true\n\n4199:\n  name: Lab\n  type: lab\n  tags: [wet, "a, b"]\n\n# ---- Rooms without a room number ----', text)
-        self.assertTrue(text.endswith('room-2:\n  type: service\n\nwest-stair:\n  name: West Stair\n  type: circulation\n  label: ""\n\nroom-3:\n  type: service\n'))
+        # a named room without a number goes ahead of the rooms nobody has named
+        self.assertIn('  tags: [stairs]\n\nwest-stair:\n  name: West Stair\n  type: circulation\n  label: ""\n\nroom-1: { type: service }\n', text)
+        self.assertTrue(text.endswith('room-2:\n  type: service\n\nroom-3:\n  type: service\n'))
 
     def test_a_removed_room_takes_its_comment_and_one_blank_line(self):
         rooms = self.rooms()

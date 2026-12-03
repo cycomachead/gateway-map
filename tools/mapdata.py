@@ -164,9 +164,14 @@ def read_rooms(fid, data=DATA):
     return out
 
 
+FLATTEN_SAG = 0.5  # how far a flattened arc may stand from the arc itself (as in geometry.ts)
+
+
 def flatten(poly, max_angle=math.pi / 12):
     """Polygon vertices with every bulged edge replaced by points along its arc (the same
-    construction as src/map/geometry.ts: positive bulge bows to the right of travel, y down)."""
+    construction as src/map/geometry.ts: positive bulge bows to the right of travel, y down;
+    pieces of at most `max_angle` that bow at most FLATTEN_SAG from their chords, so a
+    facade's long shallow arc is not cut down to its chord)."""
     out = []
     n = len(poly)
     for i in range(n):
@@ -195,7 +200,8 @@ def flatten(poly, max_angle=math.pi / 12):
         while d > math.pi:
             d -= 2 * math.pi
         sweep = math.copysign(theta, d) if d else theta
-        steps = max(1, math.ceil(abs(sweep) / max_angle))
+        by_sag = abs(sweep) / (2 * math.acos(1 - FLATTEN_SAG / r)) if r > FLATTEN_SAG else 1
+        steps = max(1, math.ceil(abs(sweep) / max_angle), math.ceil(by_sag - 1e-9))
         for k in range(1, steps):
             ang = a0 + sweep * k / steps
             out.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
@@ -555,16 +561,19 @@ class RoomsFile:
                 splices.append((start, end, [], 0))
             elif self.want[key] != self.data[key]:
                 splices += self._change_room(key, blocks[key], lines)
-        # New rooms: a numbered one goes after the room it follows in number order, any other
-        # after the last room.
+        # New rooms: a numbered one goes after the room it follows in number order; one with a
+        # name but no number after the last room that has a name or a number (so ahead of the
+        # rooms nobody has named, at the end of the file); an unnamed one last.
         kept = [k for k in self.data if k in self.want]
         numbered = sorted((k for k in kept if ROOM_NUMBER.match(k)), key=natural)
+        known = [k for k in kept if ROOM_NUMBER.match(k) or self.want[k].get('name')]
         gap = [''] if spaced else []
         for key in room_order(k for k in self.want if k not in self.data):
             room = self._room_lines(key, self.want[key])
             smaller = [k for k in numbered if natural(k) < natural(key)] if ROOM_NUMBER.match(key) else []
             if smaller or (kept and not (ROOM_NUMBER.match(key) and numbered)):
-                at = blocks[smaller[-1] if smaller else kept[-1]][1]
+                last = known[-1] if known and self.want[key].get('name') else kept[-1]
+                at = blocks[smaller[-1] if smaller else last][1]
                 splices.append((at, at, gap + room, 100))
             elif kept:  # in front of the first numbered room, above a comment standing on it
                 at = blocks[numbered[0]][0]

@@ -21,6 +21,7 @@ npm run test:tools # unit tests of the Python import tools (needs ruamel.yaml)
 npm run occupants    # bring in faculty office assignments from the EECS directory
 npm run departments  # bring in department assignments from the colour space-assignment sheets
 npm run names        # bring in the names written in offices on the colour sheets
+npm run shapes       # re-trace the piazzas and outlines from the website plans' colours
 ```
 
 ## CI and deployment
@@ -122,6 +123,18 @@ stays as it was edited; what each script's source said last time is kept in
   `python3 gen2.py <pdf dir> <workdir> && python3 emit.py <workdir>` (see
   [`tools/trace_cad/README.md`](./tools/trace_cad/README.md)); a single floor can be traced
   on its own. A shape edited by hand in `data/shapes/` is kept by the next trace.
+- **The piazzas and the outlines of floors 2–4 come from the website floor plans**
+  (`floorplans/architect-pdfs/lowres-website-images/*.png`), which shade every kind of space
+  in its own colour: `tools/trace_colour/` reads them by colour, gives the furniture drawn
+  on a fill to that fill, and traces each gold region (a piazza) and each floor's footprint
+  as a few straight edges and smoothly joined arcs, registered onto the CAD sheets
+  (`npm run shapes` writes `tools/trace_colour/shapes/floor-*.json`). The emitter
+  (`tools/trace_cad/emit.py`) draws the plan's piazzas (`x002`, `x004`, `x005`, `x007`,
+  `1004`) from them, adds the gold regions the sheets leave unlabelled as unnumbered piazzas
+  (`piazza-1`, ...), keeps them clear of the rooms, and takes the traced footprint as the
+  outline where it agrees with the CAD's. The CAD sheets have no fills, so a piazza (a patch
+  of floor without walls) cannot be traced from them; rooms with walls stay as the CAD trace
+  has them. See [`tools/trace_colour/README.md`](./tools/trace_colour/README.md).
 - **Rooms the plan does not number** (stairs, elevators, restrooms, the atrium, the lecture
   hall) are found from points given in `tools/trace_cad/floors.py`, which also says what the
   plan's room names mean (a category and a display name) for a room traced for the first
@@ -157,8 +170,9 @@ stays as it was edited; what each script's source said last time is kept in
   and wayfinding-sign photos, with extracted lower-level room numbers from the teaching PDF.
   Photos live in `floorplans/builsding-signs/`. The signs and the website plans in
   `floorplans/architect-pdfs/lowres-website-images/` show where the hallways run and how the
-  open offices are blocked out, which is what the traced open areas are checked against;
-  the photos are also a handy cross-check for room names.
+  open offices are blocked out, which is what the traced open areas are checked against
+  (the website plans are also what the piazzas and the outlines of floors 2–4 are traced
+  from, see above); the photos are also a handy cross-check for room names.
 
 ### On the site
 

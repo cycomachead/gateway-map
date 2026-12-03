@@ -10,6 +10,7 @@
   name: Open Study Space
   type: study
   caption: true
+  tags: [open plan]
 
 # An "open office" on the plan; it is a four-walled reservable meeting room, like 1110A/B beside it.
 1110:
@@ -331,6 +332,24 @@
 
 # ---- Rooms without a room number: stairs, elevators, restrooms ... ----
 
+piazza-1:
+  name: Open Study Space
+  type: study
+  label: Open Study
+  tags: [open plan]
+
+piazza-2:
+  name: Open Study Space
+  type: study
+  label: Open Study
+  tags: [open plan]
+
+piazza-3:
+  name: Open Study Space
+  type: study
+  label: Open Study
+  tags: [open plan]
+
 ne-elevator-1:
   name: Northeast Elevator 1
   type: circulation
@@ -467,9 +486,6 @@ sw-block-mens:
 
 # ---- Rooms the plans leave without a number or a name ----
 # They are drawn but not listed. Give one a `name` and it joins the room list and the search.
-
-room-1:
-  type: service
 
 room-2:
   type: service

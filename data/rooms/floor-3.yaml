@@ -967,6 +967,18 @@
 
 # ---- Rooms without a room number: stairs, elevators, restrooms ... ----
 
+piazza-1:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
+piazza-2:
+  name: Piazza – Informal Collab
+  type: study
+  label: Piazza
+  tags: [open plan]
+
 atrium-stair-west:
   name: Atrium Stair down to Floor 2
   type: circulation

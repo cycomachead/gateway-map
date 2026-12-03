@@ -4,7 +4,9 @@ Inventory of all 35 reference files in this checkout. Paths and spelling match t
 
 Use the October 2025 vector floorplans for wall geometry and alignment. Building-sign photos
 are secondary references for room numbers and broad shape corrections; do not replace precise
-CAD walls with photo distortion. The website PNGs are low-resolution overview references.
+CAD walls with photo distortion. The website PNGs are low-resolution (about 2 pt of the CAD
+sheets to a pixel) but shaded by use, which the CAD sheets are not: the piazzas and the
+outlines of floors 2–4 are traced from their colours (`tools/trace_colour/`).
 The June 2026 space-assignment sheets carry the same line work with each department's rooms
 shaded in colour; they are the source of the map's department tags.
 
@@ -54,6 +56,15 @@ department names on every sheet but the Lower Level's (whose editing room is ann
 - [space-assignments_floor-5_2026-06-21.pdf](architect-pdfs/floorplans/space-assignments_floor-5_2026-06-21.pdf)
 
 ## Website overview images
+
+1620 × 800 palette PNGs with transparency, one per floor: the plan shaded by use (gold
+piazzas, amber lecture halls and classrooms, blue offices, pale blue meeting rooms, green
+labs, pink kitchens and lounges, grey cores, cream circulation), furniture in white. Floors
+1–5 are cut to one canvas, so their cores stand on the same pixels; on floors 2–4 the opaque
+part is exactly the floor's footprint. `tools/trace_colour/` traces the piazzas and those
+footprints from them. Keep the PNGs: the JPEG copies of the same pictures are no sharper,
+smear the flat fills with compression noise (some 60 000 colours a picture against 250) and
+have a white surround instead of the alpha channel.
 
 - [FLAT-1-2x.png](architect-pdfs/lowres-website-images/FLAT-1-2x.png)
 - [FLAT-2-2x.png](architect-pdfs/lowres-website-images/FLAT-2-2x.png)

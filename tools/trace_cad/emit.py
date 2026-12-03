@@ -7,6 +7,10 @@ Every floor is mapped into one shared frame: the PDF point grid of the upper-flo
 The Lower Level sheet is drawn at another scale and rotation and is registered with the
 similarity transform in floors.py.
 
+The piazzas and, where it agrees with the CAD's, the outline come from the colour pass over
+the website floor plans (tools/trace_colour/shapes/floor-*.json; see colour.py): the gold
+regions are fitted among the finished rooms and stand in for the plan's piazzas.
+
 The frame is recorded in data/building.yaml (`frame:`) and kept on later runs while the
 building still fits in it (`--reframe` recomputes it), so a single floor can be regenerated
 (`gen2.py ... 4`) into a workdir holding only that floor and still land in the shared frame,
@@ -36,6 +40,7 @@ import sys
 
 from shapely.geometry import MultiPolygon, Point, Polygon
 
+import colour
 from floors import FLOORS, category, display_name, wing
 from rooms import flatten_arcs
 
@@ -212,8 +217,21 @@ def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
     cfg = FLOORS[fid]
     tf = similarity(cfg['transform'])
     to_frame = lambda poly: [(lambda q, rest: (q[0] - x0, q[1] - y0, *rest))(tf(p[0], p[1]), p[2:]) for p in poly]
-    outlines = [to_frame(o) for o in d['outlines']]
+    # the colour pass (tools/trace_colour): the footprint and the piazzas traced from the website plan
+    shapes = colour.load(fid, cfg['label'])
+    drawn_outlines = d['outlines']  # the rooms are placed against the CAD outline; this one is drawn
+    swept, own_areas = {}, []
+    if shapes:
+        traced_outline, note = colour.outline(shapes, d['outlines'])
+        if note:
+            print(f'  floor {fid}: {note}')
+        if traced_outline:
+            drawn_outlines = [traced_outline] + d['outlines'][1:]
+        swept, own_areas, note = colour.plan(shapes, d['rooms'], cfg)
+        print(f'  floor {fid}: {note}')
+    outlines = [to_frame(o) for o in drawn_outlines]
     entries = []  # (priority, wing, id, category, polygon, extra); lower priority keeps its shape
+    pending = []  # the rooms drawn from the colour pass, placed once the others are final: (position, entry, region)
     seen = {}
     for r in sorted(d['rooms'], key=lambda r: (r['kind'] != 'room', r['id'])):
         if r['id'] in cfg['skip'] or not r.get('polygon'):
@@ -241,6 +259,12 @@ def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
         extra = with_icon(extra)
         if cat == 'copy':  # every copy room carries the printer, whatever the plan calls it
             extra.setdefault('icon', 'printer')
+        if r['id'] in swept:  # a piazza: its shape is the gold region of the website plan
+            extra = {k: v for k, v in extra.items() if k != 'holes'}
+            if 'open plan' not in extra.get('tags', []):
+                extra['tags'] = extra.get('tags', []) + ['open plan']
+            pending.append((len(entries), (2, w, rid, cat, None, extra), swept[r['id']]))
+            continue
         entries.append((0 if r['kind'] == 'room' else 2, w, rid, cat, r['polygon'], extra))
     for st in d.get('atrium_stairs', []):  # the stairs winding inside the atrium's rail, with the way they go
         up = st['goes'] == 'up'
@@ -402,9 +426,16 @@ def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
     cut = resolve_overlaps(entries)
     print(f'  floor {fid}: {cut} overlaps cut')
     clipped = clip_entries(entries, d['outlines'])
+    # the outline that is drawn, cut finely: its long shallow arcs stand tens of points off their chords
+    fine_outlines = [colour.curves.flatten(o, 1.0) for o in drawn_outlines]
+    if drawn_outlines is not d['outlines']:  # the rooms are clipped to it too, where it runs inside the CAD's
+        clipped += clip_entries(entries, fine_outlines)
     if clipped:
         print(f'  floor {fid}: {clipped} rooms clipped to the outline')
     print(f'  floor {fid}: {inset_entries(entries)} rooms pulled in by {INSET:g} pt')
+    if pending or own_areas:
+        n = place_piazzas(entries, pending, own_areas, fine_outlines, cfg, d['rooms'])
+        print(f'  floor {fid}: {n} piazzas placed among the rooms')
     doors = d.get('doors', [])
     snapped = snap_doors(doors, entries)
     if snapped:
@@ -452,6 +483,59 @@ def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
         print(f'{shown}: unnamed rooms that are gone removed: {", ".join(listed["removed"])}')
     if listed['orphans']:
         print(f'{shown}: these rooms are listed but no longer drawn; delete their entries or draw them (the site will not build): {", ".join(listed["orphans"])}')
+
+
+def place_piazzas(entries, pending, own_areas, outlines, cfg, rooms):
+    """The rooms the colour pass draws, added to the finished entries: each gold region is
+    fitted among the rooms, the atrium and the outline (colour.place) and put where its room
+    stood in the list; the regions without a room follow as unnumbered piazzas, named like
+    the floor's own (`piazza-1`, ... from west to east). Returns the number placed."""
+    from shapely.ops import unary_union
+    unit = 1.0 / (cfg['transform'][0] if cfg['transform'] else 1.0)
+    inside = unary_union([Polygon(flatten_arcs(o)).buffer(0) for o in outlines])
+    # an unnumbered "room" lying on a gold region is the piazza's own floor (a dais, a rug's
+    # edge the sheet draws as a closed line), not a room: it goes
+    gold = unary_union([Polygon(flatten_arcs(region)).buffer(0) for region in [p[2] for p in pending] + list(own_areas)])
+    for i in reversed(range(len(entries))):
+        if entries[i][0] == 3:
+            g = Polygon(flatten_arcs(entries[i][4])).buffer(0)
+            if g.intersection(gold).area >= colour.COVERED * g.area:
+                print(f'  {entries[i][2]}: an unnumbered room on a piazza, left out')
+                del entries[i]
+    solid = [Polygon(flatten_arcs(e[4]), [flatten_arcs(h) for h in e[5].get('holes', [])]).buffer(0)
+             for e in entries if 'suite' not in e[5].get('tags', [])]
+    blocked = unary_union(solid) if solid else Polygon()
+    placed = []  # (position in the list, entry)
+    for at, (prio, w, rid, cat, _, extra), region in pending:
+        got = colour.place(region, blocked, inside, unit)
+        if got is None:
+            print(f'  {rid}: nothing left of its gold region among the rooms')
+            continue
+        poly, holes = got
+        placed.append((at, (prio, w, rid, cat, poly, {**extra, **({'holes': holes} if holes else {})})))
+        blocked = blocked.union(Polygon(flatten_arcs(poly)).buffer(0))
+    # the unnumbered ones carry the name the plan gives this floor's piazzas
+    named = [r['name'] for r in rooms if colour.is_swept(r, cfg)]
+    plan_name = named[0] if named else 'PIAZZA INFORMAL COLLAB'
+    title = display_name(plan_name, '').strip()
+    label = 'Piazza' if 'PIAZZA' in plan_name.upper() else title.removesuffix(' Space')
+    tags = [t for t in plan_name.lower().replace('/', ' ').split() if len(t) > 2 and t not in {'the', 'and'}] + ['open plan']
+    last = max((at for at, _ in placed), default=len(entries))
+    k = 0
+    for region in own_areas:
+        got = colour.place(region, blocked, inside, unit)
+        if got is None:
+            continue
+        poly, holes = got
+        k += 1
+        extra = {'name': title, 'label': label, 'tags': tags, **({'holes': holes} if holes else {})}
+        placed.append((last, (2, None, f'piazza-{k}', category(plan_name, ''), poly, extra)))
+        blocked = blocked.union(Polygon(flatten_arcs(poly)).buffer(0))
+    # inserted from the back, so the positions noted before the passes still hold (and those
+    # sharing a position keep their order)
+    for _, at, entry in sorted(((i, at, entry) for i, (at, entry) in enumerate(placed)), key=lambda t: (t[1], t[0]), reverse=True):
+        entries.insert(at, entry)
+    return len(placed)
 
 
 def tidy_room(poly):
