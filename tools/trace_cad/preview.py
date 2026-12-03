@@ -1,10 +1,10 @@
-"""A PNG of one traced floor over its simplified drawing, coloured by parity with the level file.
+"""A PNG of one traced floor over its simplified drawing, coloured by parity with the committed shapes.
 
 Usage: python3 preview.py <workdir> <floor id> <out.png> [scale]
 
-Rooms are filled green (IoU >= 0.9 with the committed level file), yellow (>= 0.8), red
-(below) or blue (not in the level file / not scored); unlabelled regions grey; the level
-file's rooms the tracer missed are outlined magenta. Walls black, door closures red, patch
+Rooms are filled green (IoU >= 0.9 with the committed shape in data/shapes), yellow (>= 0.8),
+red (below) or blue (not committed / not scored); unlabelled regions grey; the committed
+rooms the tracer missed are outlined magenta. Walls black, door closures red, patch
 lines green, columns blue.
 """
 import json
@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw
 from shapely.geometry import Polygon
 
 from compare import report
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'departments'))
-from levels import flatten  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from mapdata import flatten  # noqa: E402
 from floors import FLOORS
 
 
@@ -51,9 +51,9 @@ def render(workdir, fid, out, scale=0.5):
         dr.ellipse([(cx - r) * scale, (cy - r) * scale, (cx + r) * scale, (cy + r) * scale], fill=(80, 80, 230))
     for x, y in rooms['exits']:
         dr.ellipse([x * scale - 4, y * scale - 4, x * scale + 4, y * scale + 4], outline=(0, 120, 0), width=2)
-    # the level file's rooms the tracer has no polygon for
+    # the committed rooms the tracer has no polygon for
     from compare import frame_to_sheet
-    from levels import read_rooms
+    from mapdata import read_rooms
     to_sheet = frame_to_sheet(fid)
     for r in read_rooms(fid):
         row = rows.get(r['id'].upper())

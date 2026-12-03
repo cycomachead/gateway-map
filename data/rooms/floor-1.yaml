@@ -1,0 +1,523 @@
+# Floor 1: what each room is and who sits in it.
+#
+# One entry per room, under its room number (or the id the tracing scripts gave a room
+# that has no number). Fields: name, type, icon, label, caption, wing, department,
+# occupants, tags, capacity, description. Only `type` is required; data/README.md
+# explains each. The rooms' shapes are in ../shapes/floor-1.yaml under the same keys.
+# Check your edits with `npm run data:check`.
+
+1004:
+  name: Open Study Space
+  type: study
+  caption: true
+
+# An "open office" on the plan; it is a four-walled reservable meeting room, like 1110A/B beside it.
+1110:
+  name: Meeting Room
+  type: meeting
+  caption: true
+  tags: [reservable]
+
+1110A:
+  name: Huddle Room
+  type: meeting
+  tags: [reservable]
+
+1110B:
+  name: Huddle Room
+  type: meeting
+  tags: [reservable]
+
+1120:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+1122:
+  name: Meditation Room
+  type: amenity
+
+1124:
+  name: Lactation Room
+  type: amenity
+
+1130:
+  name: Open Office
+  type: open
+  tags: [open plan]
+
+1134:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Arpita Roy
+
+1136:
+  name: Office
+  type: office
+  department: CDSS
+
+1138:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Camile Simsuangco Roxas
+    - George Obaido
+
+1140:
+  name: Informal Collab
+  type: open
+  tags: [open plan]
+
+1142:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Chris Mullarkey
+
+1143:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Marjorie Ensor
+
+1144:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Christine Malaqui
+    - Jennifer Ochoa
+
+1145:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Laura Imai
+    - Amanda Dillon
+
+1147:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Andrea Flores
+
+1153:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Silvia Guzman
+
+1154:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Carol Marshall
+    - Floriberto "Javier" Garcia
+
+1155:
+  name: Office
+  type: office
+  department: DSUS
+  occupants:
+    - Aaron Giacosa
+    - Ami Zins
+
+1156:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Charlene Duncan
+    - Krystle Simon
+
+1157:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Jessica McDaniels
+    - Marcia Breslin-Cantillana
+
+1158:
+  name: Office
+  type: office
+  department: EECS
+  occupants:
+    - Lydia Raya
+
+1161:
+  name: Office
+  type: office
+  department: CDSS
+
+1163:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Jacob Galice
+
+1167:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Katie Carson
+
+1169:
+  name: Office
+  type: office
+  department: CDSS
+  occupants:
+    - Rogers Walker
+
+1170:
+  name: Informal Collab
+  type: open
+  tags: [open plan]
+
+1171:
+  name: Small Meeting Room
+  type: meeting
+  tags: [reservable]
+
+1173:
+  name: Office
+  type: office
+  tags: [reservable]
+
+1175:
+  name: Office
+  type: office
+  tags: [reservable]
+
+1179:
+  name: Office
+  type: office
+  tags: [reservable]
+
+1181:
+  name: Office
+  type: office
+  tags: [reservable]
+
+1183:
+  name: Huddle Room
+  type: meeting
+  tags: [reservable]
+
+1190:
+  name: Reception
+  type: service
+
+1210:
+  name: Lecture Hall
+  type: classroom
+  caption: true
+
+1220:
+  name: Lecture Hall
+  type: classroom
+  caption: true
+
+1230:
+  name: Drone Lab
+  type: lab
+  caption: true
+  department: EECS
+
+1305:
+  name: Flexible Work Area
+  type: open
+  caption: true
+
+1410:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+1414:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+1420:
+  name: Social Kitchen / Working Lounge
+  type: amenity
+  caption: true
+
+1431:
+  name: Office
+  type: office
+  department: BIDS
+  occupants:
+    - Kirstie Whitaker
+
+1432:
+  name: Office
+  type: office
+  department: D-Lab
+
+1433:
+  name: Office
+  type: office
+  department: BIDS
+  occupants:
+    - Maryam Vareth
+
+1434:
+  name: Office
+  type: office
+  department: CLTC
+  occupants:
+    - Ann Cleaveland
+    - AnnaLee Saxenian
+
+1435:
+  name: Office
+  type: office
+  department: BIDS
+  occupants:
+    - Fernando Perez
+    - Tangherlini
+
+1442:
+  name: Focus Room
+  type: focus
+
+1444:
+  name: Focus Room
+  type: focus
+
+1450:
+  name: Open Office
+  type: open
+  department: BIDS
+  tags: [open plan]
+
+1452:
+  name: Project Room
+  type: meeting
+
+1454:
+  name: Project Room
+  type: meeting
+
+1455:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+# "Project Rm." on the plan.
+1456:
+  name: TA Printer Room
+  type: copy
+  icon: printer
+  caption: true
+
+1459:
+  name: Medium Meeting Room
+  type: meeting
+  caption: true
+
+# ---- Rooms without a room number: stairs, elevators, restrooms ... ----
+
+ne-elevator-1:
+  name: Northeast Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-2:
+  name: Northeast Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+ne-elevator-3:
+  name: Northeast Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Northeast
+
+sw-elevator-1:
+  name: Southwest Elevator 1
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-2:
+  name: Southwest Elevator 2
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+sw-elevator-3:
+  name: Southwest Elevator 3
+  type: circulation
+  label: Elev.
+  wing: Southwest
+
+ne-stair:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Northeast
+  tags: [stairs]
+
+atrium:
+  name: Atrium
+  type: circulation
+  icon: stairs
+  tags: [stairs, open to below]
+
+sw-restroom:
+  name: Women's Restroom
+  type: service
+  icon: woman
+  wing: Southwest
+
+sw-restroom-2:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  wing: Southwest
+  tags: [all gender]
+
+ne-restroom:
+  name: Men's Restroom
+  type: service
+  icon: man
+  wing: Northeast
+
+fare-gates:
+  name: 🚨 Fare Gates (Turnstiles)
+  type: service
+  label: 🚨 Fare Gates
+  wing: Northeast
+  tags: [entry, access]
+
+sw-stair:
+  name: Southwest Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+cafe:
+  name: Cafe
+  type: amenity
+  tags: [food]
+
+cafe-seating:
+  name: Cafe Seating
+  type: amenity
+  label: Seating
+
+sw-block-stair:
+  name: Southwest Block Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  wing: Southwest
+  tags: [stairs]
+
+east-stair:
+  name: East Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+ne-stair-east:
+  name: Northeast Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+
+sw-block-womens:
+  name: Women's Restroom
+  type: service
+  icon: woman
+
+sw-block-neutral:
+  name: Gender Neutral Restroom
+  type: service
+  icon: all-gender
+  label: "Gender\nNeutral"
+  tags: [all gender]
+
+sw-block-mens:
+  name: Men's Restroom
+  type: service
+  icon: man
+
+# ---- Rooms the plans leave without a number or a name ----
+# They are drawn but not listed. Give one a `name` and it joins the room list and the search.
+
+room-1:
+  type: service
+
+room-2:
+  type: service
+
+room-3:
+  type: service
+
+room-4:
+  type: service
+
+room-5:
+  type: service
+
+room-6:
+  type: service
+
+room-7:
+  type: service
+
+room-8:
+  type: service
+
+room-9:
+  type: service
+
+room-10:
+  type: service
+
+room-11:
+  type: service
+
+room-12:
+  type: service
+
+room-13:
+  type: service
+
+room-14:
+  type: service
+
+room-15:
+  type: service
+
+room-16:
+  type: service
+
+room-17:
+  type: service
+
+room-18:
+  type: service

@@ -8,3 +8,9 @@ export const spaceTitle = (space: Space): string => {
   const names = occupantNames(space);
   return names ? `${space.name} · ${names}` : space.name;
 };
+
+/** "Michael I. Jordan" → ["Michael I.", "Jordan"], so a name can wrap onto two short map lines. */
+export function nameLines(name: string): string[] {
+  const at = name.trim().lastIndexOf(' ');
+  return at > 0 ? [name.slice(0, at).trim(), name.slice(at + 1).trim()] : [name.trim()];
+}

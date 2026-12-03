@@ -3,10 +3,11 @@
 Usage: python3 gen2.py <pdf dir> <workdir> [floor id ...]
 
 Runs extract.py (cached: an existing <pdf>_geom.json is reused), walls.py and faces.py,
-then compare.py against the committed level files. emit_ts.py writes the modules:
+then compare.py against the committed shapes. emit.py writes data/shapes and adds new rooms
+to data/rooms:
 
     python3 gen2.py ../../floorplans/architect-pdfs/floorplans <workdir>
-    python3 emit_ts.py <workdir> ../../src/data/gateway
+    python3 emit.py <workdir>
 """
 import os
 import sys

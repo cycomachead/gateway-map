@@ -8,8 +8,9 @@ network-of-gateways dataset by swapping the data files.
 ## Goals
 
 - Fast, static site (no backend) that can be hosted on GitHub Pages.
-- Data-driven: floors, spaces, and points of interest live in plain JSON/TS files,
-  so non-developers can update content without touching rendering code.
+- Data-driven: floors, rooms, occupants and shapes live in plain YAML files (`data/`),
+  so non-developers can update content without touching code. The YAML is checked and
+  bundled at build time; the browser makes no request for data.
 - Interactive: pan/zoom, hover and click on spaces, floor switching (or every floor's
   rooms listed at once), search, category filters, and shareable deep links.
 - Accessible and mobile-friendly.
@@ -39,10 +40,12 @@ Each step should leave `main` in a working, deployable state.
 
 ### 2. Data model  ✅ (prototype)
 - `src/data/types.ts`: `Building`, `Floor`, `Space`, `Poi`, `SpaceCategory`.
-- `src/data/building.ts`: sample data for a few floors with rooms drawn in a shared
-  coordinate system. Outlines are polylines whose edges can be circular arcs
-  (DXF-style `bulge` on a vertex), so curved facades and round rooms are first-class.
-- Validation helper that checks ids are unique and polygons are well-formed.
+- `data/`: the content, as YAML (see `data/README.md`): `rooms/` says what each room is
+  (name, type, icon, occupants, department), `shapes/` where it is, in a shared coordinate
+  system. Outlines are polylines whose edges can be circular arcs (DXF-style `bulge` on a
+  vertex), so curved facades and round rooms are first-class.
+- `src/data/compile.ts` joins and validates the YAML at build time (types and icons are
+  checked, ids are unique, every room has a shape); problems carry their file and line.
 
 ### 3. Map rendering  ✅ (prototype)
 - `src/map/render.ts`: render a floor as SVG (`<g>` per space, labels, POI markers).
@@ -74,8 +77,9 @@ Each step should leave `main` in a working, deployable state.
   partitioned between their labels, the outline is the exterior wall, and all floors share
   one coordinate frame (the Lower Level sheet is registered via the elevator shafts).
 - Room names and categories come from the plan (faculty office, focus, huddle, meeting,
-  lab, open office, piazza, social kitchen ...); stairs, elevators, restrooms, the atrium and
-  the lecture hall are named by hand in `tools/trace_cad/floors.py`.
+  lab, open office, piazza, social kitchen ...) when a room is first traced, and are edited
+  in `data/rooms/` from then on; stairs, elevators, restrooms, the atrium and the lecture
+  hall are located by hand in `tools/trace_cad/floors.py`.
 - Lower-level teaching rooms are numbered from the teaching-spaces PDF (pages 4 and 10),
   with cleaned CAD wall shapes. See `floorplans/README.md` for the source inventory and room key.
 - Known gaps: the Lower Level service rooms, Floor 1 and Floor 5 plans only number some rooms (the rest are
@@ -107,12 +111,20 @@ gateway-map/
   package.json
   PLAN.md
   README.md
+  data/              the map's content, as YAML people edit
+    building.yaml      floors, wings, departments, streets
+    rooms/             what each room is (name, type, icon, occupants ...)
+    shapes/            where each room is (polygons, outline, doors, desks)
   public/            static assets (favicon, future floor-plan images)
   src/
     main.ts          app entry; wires data → map → ui
     style.css
-    data/            types + building data + validation
+    data/            types, and the build-time YAML → building compiler
     map/             SVG rendering, pan/zoom, geometry helpers
     ui/              side panel, search, filters, floor switcher
     state.ts         tiny store for selected floor/space/filters
+  tools/             scripts that fill data/ in from the building's documents
+    site-data/         the Vite plugin and `npm run data:check`
+    mapdata.py         reading and editing data/ from Python
+    notes/             what each import's source said last time
 ```

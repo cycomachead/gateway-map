@@ -3,7 +3,7 @@
 Usage: python3 faces.py <floor id> <workdir>
 
 Reads <workdir>/<pdf>_walls.json and <pdf>_geom.json and the floor's patches, writes
-<workdir>/<pdf>_rooms.json in the schema emit_ts.py reads (rooms, outlines, unlabelled,
+<workdir>/<pdf>_rooms.json in the schema emit.py reads (rooms, outlines, unlabelled,
 exits, desks). Rooms whose label sits in the corridor network and have no patch area, and
 faces holding more than one label, are reported on stdout.
 
@@ -24,15 +24,15 @@ from shapely.strtree import STRtree
 from shapely.prepared import prep
 
 from floors import FLOORS, category
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'departments'))
-from levels import flatten  # noqa: E402  (bulged polygons back to vertices)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from mapdata import flatten  # noqa: E402  (bulged polygons back to vertices)
 from patches import load_patches
 from walls import BORDER, fit_circle, scale_of
 
 warnings.filterwarnings('ignore', category=RuntimeWarning, module='shapely')  # degenerate envelopes of slivers
 
 BUF = 1.5          # pt; half the width the strokes are painted with (seals drafting gaps up to 3 pt)
-GROW = 0.0         # pt; how far a face is grown back towards the stroke centres (0 keeps the level files' inset, 1.5 would be the stroke centre)
+GROW = 0.0         # pt; how far a face is grown back towards the stroke centres (0 keeps the committed shapes' inset, 1.5 would be the stroke centre)
 MIN_FACE = 4       # pt²; smaller pockets are drafting slivers; the cells of hatched cores (tiles) are kept to be merged
 MIN_LABEL_FACE = 300  # pt²; a label is never given to a smaller face
 MAX_ROOM = 150000  # pt²; anything bigger is the corridor network

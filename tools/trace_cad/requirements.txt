@@ -6,3 +6,4 @@ shapely
 opencv-python-headless
 scipy
 scikit-image
+ruamel.yaml

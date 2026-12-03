@@ -1,13 +1,22 @@
-import { CATEGORY_LABELS, type Building, type Floor, type Space } from '../data/types';
+import { CATEGORY_LABELS, type Building, type Department, type Floor, type Space } from '../data/types';
 import type { AppState, Store } from '../state';
 import { esc } from './html';
 import { occupantNames } from './names';
 
-function spaceDetails(space: Space, floorLabel: string): string {
+/** The department as rooms carry it ("STAT"), with its full name under it, linked to its website. */
+function departmentFact(short: string, info: Department | undefined): string {
+  const full = info?.name && info.name !== short ? info.name : '';
+  const more = info?.url
+    ? `<a href="${esc(info.url)}" target="_blank" rel="noopener">${esc(full || 'Website')}</a>`
+    : esc(full);
+  return `<dt>Department</dt><dd><span class="department">${esc(short)}</span>${more ? `<small class="department__more">${more}</small>` : ''}</dd>`;
+}
+
+function spaceDetails(space: Space, floorLabel: string, departments: Building['departments']): string {
   const facts: string[] = [`<dt>Floor</dt><dd>${esc(floorLabel)}</dd>`];
   if (space.wing) facts.push(`<dt>Wing</dt><dd>${esc(space.wing)}</dd>`);
   facts.push(`<dt>Type</dt><dd>${CATEGORY_LABELS[space.category]}</dd>`);
-  if (space.department) facts.push(`<dt>Department</dt><dd class="department">${esc(space.department)}</dd>`);
+  if (space.department) facts.push(departmentFact(space.department, departments?.[space.department]));
   if (space.occupants?.length) {
     facts.push(`<dt>${space.occupants.length === 1 ? 'Occupant' : 'Occupants'}</dt><dd class="occupants">${space.occupants.map(esc).join('<br>')}</dd>`);
   }
@@ -99,7 +108,7 @@ export function mountPanel(root: HTMLElement, building: Building, store: Store) 
       if (root.dataset.mode === 'space' && prev.selectedSpaceId === selected.id) return;
       const floor = building.floors.find((f) => f.id === selected.floorId)!;
       root.dataset.mode = 'space';
-      root.innerHTML = spaceDetails(selected, floor.label);
+      root.innerHTML = spaceDetails(selected, floor.label, building.departments);
       return;
     }
     // Floor summary: only re-render when something it displays has changed

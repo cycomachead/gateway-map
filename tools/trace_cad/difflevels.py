@@ -1,48 +1,40 @@
-"""Diff emitted level modules against the committed ones, room by room.
+"""Diff a freshly emitted data directory against the committed one, room by room.
 
-Usage: python3 difflevels.py <emitted dir> [floor id ...]
+Usage: python3 difflevels.py <emitted data dir> [floor id ...]
 
-For each floor: rooms only in one file, category or name changes, and the overlap (IoU, in
-frame coordinates) of every room present in both, with the ones below 0.8 listed. Both sets
-of files must share a frame (emit into a directory holding a copy of the committed frame.ts).
+For each floor: rooms only in one, type or name changes, and the overlap (IoU, in frame
+coordinates) of every room present in both, with the ones below 0.8 listed. Both must share
+a frame: emit into a scratch directory holding a copy of data/building.yaml
+(`emit.py <workdir> <scratch dir>`), which gets the plain trace and what the plans call
+every room.
 """
-import json
 import os
 import sys
 
 from shapely.geometry import Polygon
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'departments'))
-import levels  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..'))
+import mapdata  # noqa: E402
 from floors import FLOORS  # noqa: E402
 
 
-def rooms_of(path):
-    src = open(path).read()
-    body = src.split('export const rooms: RoomSpec[] = [', 1)[1].split('\n];', 1)[0]
-    out = {}
-    for line in body.strip().splitlines():
-        if line.strip().startswith('['):
-            wing, rid, cat, poly, *extra = json.loads(levels._ts_to_json(line))
-            ex = extra[0] if extra else {}
-            out[rid] = (cat, ex.get('name'), poly, ex.get('holes', []))
-    return out
+def rooms_of(data_dir, fid):
+    """{room id: (type, name, polygon, holes)} of a floor in a data directory."""
+    return {r['id']: (r['category'], r['name'], r['polygon'], r['holes']) for r in mapdata.read_rooms(fid, data_dir)}
 
 
 def shape(entry):
     cat, name, poly, holes = entry
-    return Polygon(levels.flatten(poly), [levels.flatten(h) for h in holes]).buffer(0)
+    return Polygon(mapdata.flatten(poly), [mapdata.flatten(h) for h in holes]).buffer(0)
 
 
 def diff(emitted_dir, fid):
-    old_path = os.path.join(levels.GATEWAY, f'level{fid}.ts')
-    new_path = os.path.join(emitted_dir, f'level{fid}.ts')
-    if not os.path.exists(new_path):
+    if not os.path.exists(mapdata.shapes_path(fid, emitted_dir)):
         print(f'floor {fid}: not emitted')
         return
-    old, new = rooms_of(old_path), rooms_of(new_path)
-    # unnumbered rooms are named by size order, so they are matched by overlap, not by id
+    old, new = rooms_of(mapdata.DATA, fid), rooms_of(emitted_dir, fid)
+    # a scratch directory numbers its unnumbered rooms afresh, so they are matched by overlap, not by id
     old_un = {k: shape(v) for k, v in old.items() if k.startswith('room-')}
     renamed = {}
     for k in [k for k in new if k.startswith('room-')]:

@@ -21,7 +21,7 @@ the data.
 
 ## What the map knows today
 
-- Every room is a polygon in one shared frame across all floors (`src/data/gateway/level*.ts`),
+- Every room is a polygon in one shared frame across all floors (`data/shapes/floor-*.yaml`),
   so distances on different floors are directly comparable and the elevator shafts and stairs
   sit on the same points on every floor.
 - Circulation is partly explicit: elevators, stairs and the atrium are `circulation` spaces;
@@ -84,7 +84,7 @@ interface Connector {
 Door positions come from the tracer's door-swing fit (one door per room today, more where
 the plan draws more). Connectors are the existing elevator and stair spaces, grouped by name
 across floors (`ne-elevator-*` on every floor is one connector with five or six stops).
-Features are hand-entered in `src/data/gateway/features.ts`, keyed by door or connector id,
+Features are hand-entered in a YAML file under `data/`, keyed by door or connector id,
 because the plans do not record them.
 
 Locations other than doors can carry the same vocabulary as **tags on spaces**: `'step-free'`,

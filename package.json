@@ -3,14 +3,19 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "data:check": "node tools/site-data/check.ts",
     "test": "playwright test",
     "test:a11y": "playwright test tests/e2e/a11y.spec.ts",
     "test:report": "playwright show-report",
+    "test:tools": "python3 -m unittest discover tools/tests",
     "occupants": "python3 tools/faculty/import_faculty.py",
     "departments": "python3 tools/departments/import_departments.py",
     "names": "python3 tools/departments/import_names.py"
@@ -19,6 +24,7 @@
     "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.62.1",
     "typescript": "~6.0.2",
-    "vite": "^8.2.2"
+    "vite": "^8.2.2",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,7 +1,6 @@
 import './style.css';
-import { building, unplacedDepartmentRooms, unplacedOccupantRooms } from './data/building';
+import { building } from './data/building';
 import type { Floor, Space, SpaceCategory } from './data/types';
-import { validateBuilding } from './data/validate';
 import { bbox, centroid, pad, streetBox, unionBox } from './map/geometry';
 import { nearestInDirection, nearestTo, type Direction } from './map/navigate';
 import { attachPanZoom } from './map/panzoom';
@@ -19,13 +18,6 @@ import { mountSearchBox } from './ui/search';
 import { mountShortcuts, mountShortcutsDialog } from './ui/shortcuts';
 import { mountCorrections } from './ui/corrections';
 import infoMarkdown from '../INFO.md?raw';
-
-const problems = [
-  ...validateBuilding(building),
-  ...unplacedOccupantRooms.map((n) => `Occupants listed for room "${n}", which is not on any floor`),
-  ...unplacedDepartmentRooms.map((id) => `Department listed for space "${id}", which is not on any floor`),
-];
-if (problems.length) console.error('Building data problems:\n' + problems.join('\n'));
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 

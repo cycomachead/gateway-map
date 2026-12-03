@@ -25,8 +25,11 @@ All coordinates are PDF points of that floor's sheet.
 `terrace`    seed points on a roof terrace's pavers or walkways: the deck becomes one open area.
 `exits`      detect exterior doors (door arcs on the outline) and emit them as entrance POIs.
 `blank`      points inside unlabelled regions that are left off the map (closets between rooms).
-`rename`     label id -> room name used instead of the plan's (for rooms whose use has changed
-             since the furniture plan was drawn); the number stays the label.
+
+This file says how to *trace* the plans. What a room is called, its type and its icon are in
+data/rooms/floor-*.yaml: the names and tags given here only fill in the entry of a room the
+first time it is traced (see emit.py), and are not looked at again once the room has one. A
+room whose use differs from what the plan prints is renamed there, not here.
 """
 import math
 
@@ -77,7 +80,7 @@ ATRIUM = (1480, 1230, 'atrium', 'circulation', 'Atrium', 'Atrium', ['atrium', 's
 # Restrooms: the plans do not label them (except on the Lower Level). The multi-stall rooms of
 # the Northeast core are the men's and those of the Southwest core the women's; the small
 # single-occupancy rooms beside them are gender neutral. The map draws a pictogram above the
-# label from the tags ('men', 'women', 'all gender'; see emit_ts.ICONS), and a label's lines
+# label from the tags ('men', 'women', 'all gender'; see emit.ICONS), and a label's lines
 # after the first are wrapped small under it so it fits a small room.
 MENS = ("Men's Restroom", "Men's Restroom", ['restroom', 'men'])
 WOMENS = ("Women's Restroom", "Women's Restroom", ['restroom', 'women'])
@@ -266,9 +269,6 @@ FLOORS = {
               # a sliver on the stair landing by the Northeast elevators, a closet by the Northeast core
               blank=[(1610, 959), (2266, 826)],
               manual=[EAST_STAIR, NE_STAIR_EAST_F1, *SW_BLOCK_RESTROOMS],
-              # the plan's "Project Rm." 1456 is the TA printer room; 1110 (an "open office" on
-              # the plan) is a four-walled reservable meeting room like 1110A/B beside it
-              rename={'1456': 'TA PRINTER ROOM', '1110': 'MEETING'},
               # The two lecture halls carry no number on this plan (their tiers split them into
               # stripes) and the drone lab's label sits at its door: drawn by hand. The halls are
               # the red outlines of the Teaching Spaces PDF (1210 on page 21, 1220 on page 18),
@@ -307,8 +307,6 @@ FLOORS = {
               atrium_stairs=[dict(side='west', goes='up', to=3, top='south')]),
     '3': dict(pdf='3', label='3', level=3, named=CORES + NE_RESTROOMS + [COPY_ROOM('3')], manual=[EAST_STAIR] + SW_CORE_RESTROOMS + [WEST_STAIR_UPPER],
               box={'3131', '3184', '3192', '3322', '3406'}, asis={'3190'}, desk_box={'3340', '3360', '3160'},
-              icons={'3397': 'computer'},
-              rename={'3397': 'ERSO IT HELP DESK'},  # the plan says IT Help Desk; it is ERSO's
               quad={'3130', '3161', '3219', '3350', '3355', '3375', '3431', '3447'},
               # the labs 3184/3192 are split by benches drawn as walls; 3310 opens onto 3340
               hand={  # 3112 reaches to 3114's wall; the partition between is casework
@@ -388,9 +386,7 @@ for f in FLOORS.values():
     f.setdefault('desk_box', set())
     f.setdefault('atrium_stairs', [])
     f.setdefault('stair_frame', None)
-    f.setdefault('icons', {})
     f.setdefault('blank', [])
-    f.setdefault('rename', {})
 
 
 # ---------------------------------------------------------------------------

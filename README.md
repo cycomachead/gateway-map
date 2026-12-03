@@ -1,7 +1,8 @@
 # gateway-map
 
 An interactive, data-driven map website for the Gateway building. Static site built with
-Vite + TypeScript; the floor plan is rendered as inline SVG from plain data files.
+Vite + TypeScript; the floor plan is rendered as inline SVG from the YAML files in
+[`data/`](./data/README.md): what each room is, who sits in it, and where it is.
 
 See [PLAN.md](./PLAN.md) for the roadmap and current status.
 
@@ -13,17 +14,19 @@ npm run dev        # http://localhost:5173
 npm run typecheck
 npm run build      # outputs to dist/
 npm run preview    # serve the production build
+npm run data:check # check the YAML in data/ (file and line of every problem)
 npm test           # Playwright end-to-end + axe accessibility tests (builds first)
 npm run test:a11y  # just the axe accessibility scans
-npm run occupants  # re-import faculty office assignments from the EECS directory
-npm run departments  # re-import department assignments from the colour space-assignment sheets
-npm run names        # re-import the names written in offices on the colour sheets
+npm run test:tools # unit tests of the Python import tools (needs ruamel.yaml)
+npm run occupants    # bring in faculty office assignments from the EECS directory
+npm run departments  # bring in department assignments from the colour space-assignment sheets
+npm run names        # bring in the names written in offices on the colour sheets
 ```
 
 ## CI and deployment
 
-- `.github/workflows/ci.yml` runs on every push and pull request: typecheck, build, then
-  Playwright end-to-end tests including axe-core accessibility scans (WCAG 2.1 AA + best
+- `.github/workflows/ci.yml` runs on every push and pull request: the data check, the import
+  tools' unit tests, typecheck, build, then Playwright end-to-end tests including axe-core accessibility scans (WCAG 2.1 AA + best
   practices). Any axe violation fails the build; the report is uploaded as an artifact.
 - `.github/workflows/deploy.yml` builds on pushes to `main` and publishes `dist/` to
   GitHub Pages at `https://mball.co/gateway-map/`. The user site carries the custom
@@ -80,63 +83,86 @@ inline marks `` `code` ``, `**bold**`, `*italic*` and `[links](url)`. Inline HTM
 
 ## Editing the map
 
-- Floors, spaces, and points of interest are assembled in `src/data/building.ts`; the
-  per-floor data lives in `src/data/gateway/level{0..5}.ts` (`0` is the Lower Level).
-- **Every level is generated** from the CAD plan-view PDFs (`floorplan_floor-*_2025-10-02.pdf`
-  in `floorplans/architect-pdfs/floorplans/`, the One Workplace furniture plans) by `tools/trace_cad/`: the vector line work
-  is rasterised, each room is flood-filled from its label on the plan (seeded through the
-  door swing when the label sits in the corridor), open areas are the furnished zones of
-  their labels (the desk clusters and lounge groups, so the hallways between them stay
-  blank, as on the wayfinding signs), desks in the open areas are exported as plain
-  rectangles, and the outline is the exterior wall. Corridor and lobby labels are not drawn. Doorways count as part of their room, walls are straightened, curves are
-  circular arcs (a third value on a vertex is the edge's bulge), and spaces are reconciled so
-  they touch without overlapping. All floors are drawn in one coordinate frame
-  (the PDF point grid of the upper-floor sheets; the Lower Level sheet is registered onto it
-  via the elevator shafts), so walls and cores line up exactly when switching floors.
-- Rooms the plan does not number (stairs, elevators, restrooms, the atrium, the lecture
-  hall) are named in `tools/trace_cad/floors.py`, which also maps the plan's room names to
-  categories and display names. Every office is an "Office" on the map, whatever the plan
-  calls it. The multi-stall restrooms of the Northeast core are the men's and those of the
-  Southwest core the women's (the plans do not say; the Lower Level's are labelled gender
-  inclusive and single-user), the small single-occupancy rooms beside them are gender neutral,
-  and Floor 5's four restrooms stand in its south bar. Restrooms carry the standing man / woman
-  pictograms (`icon` on the room, drawn above the label), and a multi-line label is wrapped
-  small under it, so a small restroom gets its sign and name. Each elevator bank is three equal
-  squares side by side (the Lower Level sheet draws its shafts smaller, so its squares are too). To change a generated room, edit that file and rerun
-  `python3 gen.py <pdf dir> <workdir> && python3 emit_ts.py <workdir> ../../src/data/gateway`
-  (see `tools/trace_cad/README.md`), or edit the `.ts` file directly if you don't need to
-  regenerate. A single floor can be regenerated on its own: `gen.py <pdf dir> <workdir> 4` then
-  `emit_ts.py` keeps the shared frame from `frame.ts`.
+**The map's content is the YAML in [`data/`](./data/README.md)**, and that README is the guide
+to editing it. In short:
+
+- `data/rooms/floor-<label>.yaml` says what each room is, under its room number: `name`,
+  `type`, `icon`, `occupants`, `department` and a few more. Moving a person, renaming a room or
+  naming one of the plans' unnumbered rooms is an edit to this file and nothing else.
+- `data/shapes/floor-<label>.yaml` says where each room is: one line of `[x, y]` points per
+  room, under the same keys, plus the floor's outline, doors and desks.
+- `data/building.yaml` lists the floors, the wings, the departments, and the street (Hearst
+  Avenue, hand-placed and drawn on every floor for orientation).
+
+`npm run data:check` checks all of it and reports each problem with its file and line (an
+unknown `type` or `icon`, a misspelt field, a department that is not listed, a room without a
+shape or a shape without a room). The same check runs in `npm run dev` and `npm run build`:
+the YAML is compiled into the JavaScript bundle at build time (`src/data/compile.ts`, through
+the Vite plugin in `tools/site-data/`), so the browser makes no request for data and a site
+is never built from data with problems. `npm run dev` reloads when a YAML file is saved.
+
+### Where the data comes from
+
+The scripts under `tools/` fill the YAML in from the building's documents. They only pass on
+what has changed in their source since their last run, so anything edited by hand in `data/`
+stays as it was edited; what each script's source said last time is kept in
+[`tools/notes/`](./tools/notes/README.md), not in the site.
+
+- **Shapes** are traced from the CAD plan-view PDFs (`floorplan_floor-*_2025-10-02.pdf`
+  in `floorplans/architect-pdfs/floorplans/`, the One Workplace furniture plans) by
+  `tools/trace_cad/`: each room is the face of free space holding its label on the plan, open
+  areas are the furnished zones of their labels (the desk clusters and lounge groups, so the
+  hallways between them stay blank, as on the wayfinding signs), desks in the open areas are
+  exported as plain rectangles, and the outline is the exterior wall. Corridor and lobby
+  labels are not drawn. Doorways count as part of their room, walls are straightened, curves
+  are circular arcs (a third value on a vertex is the edge's bulge), and spaces are reconciled
+  so they touch without overlapping. All floors are drawn in one coordinate frame (the PDF
+  point grid of the upper-floor sheets; the Lower Level sheet is registered onto it via the
+  elevator shafts), so walls and cores line up exactly when switching floors. To retrace:
+  `python3 gen2.py <pdf dir> <workdir> && python3 emit.py <workdir>` (see
+  [`tools/trace_cad/README.md`](./tools/trace_cad/README.md)); a single floor can be traced
+  on its own. A shape edited by hand in `data/shapes/` is kept by the next trace.
+- **Rooms the plan does not number** (stairs, elevators, restrooms, the atrium, the lecture
+  hall) are found from points given in `tools/trace_cad/floors.py`, which also says what the
+  plan's room names mean (a category and a display name) for a room traced for the first
+  time. After that, a room's name, type and icon are edited in `data/rooms/`. Every office is
+  an "Office" on the map, whatever the plan calls it. The multi-stall restrooms of the
+  Northeast core are the men's and those of the Southwest core the women's (the plans do not
+  say; the Lower Level's are labelled gender inclusive and single-user), the small
+  single-occupancy rooms beside them are gender neutral, and Floor 5's four restrooms stand in
+  its south bar. Restrooms carry the standing man / woman pictograms (`icon`, drawn above the
+  label), and a multi-line label is wrapped small under it, so a small restroom gets its sign
+  and name. Each elevator bank is three equal squares side by side (the Lower Level sheet
+  draws its shafts smaller, so its squares are too).
+- **Who sits where** (`occupants`) comes from two places. `npm run occupants` reads the EECS
+  faculty directory (<https://www2.eecs.berkeley.edu/Faculty/Lists/faculty.html>), keeping
+  faculty with a Gateway office; the *Refresh faculty occupants* workflow does the same monthly
+  or on demand and opens a pull request. See [`tools/faculty/README.md`](./tools/faculty/README.md).
+  `npm run names` (`tools/departments/import_names.py`) reads the names written across offices
+  on the colour space-assignment sheets (staff, lecturers, and faculty outside EECS). A person
+  named by both is listed once, as the directory spells them. A room with occupants shows
+  their names under its number on the map, in the floor list, in the tooltip and in the room
+  details, and the search box finds the room by any part of a name. Corrections (a room that
+  is vacant, a person who moved) are made in `data/rooms/` like any other edit.
+- **Which department a room belongs to** (`department`) comes from the colour
+  space-assignment sheets (`floorplans/architect-pdfs/floorplans/space-assignments_floor-*_2026-06-21.pdf`),
+  in which each department's rooms are shaded and a legend names the colours: `npm run
+  departments` tags a room with the department whose shading covers at least half of it, and
+  the Level 1 rooms the sheet marks reservable with the `reservable` tag. See
+  [`tools/departments/README.md`](./tools/departments/README.md). The department shows in the
+  room details, under the room in the floor list and in search results, and search finds rooms
+  by department name. The sheets' line work is identical to the plans the map is traced from,
+  so they add no wall geometry.
 - [`floorplans/README.md`](./floorplans/README.md) inventories all source PDFs, website images
   and wayfinding-sign photos, with extracted lower-level room numbers from the teaching PDF.
   Photos live in `floorplans/builsding-signs/`. The signs and the website plans in
   `floorplans/architect-pdfs/lowres-website-images/` show where the hallways run and how the
-  open offices are blocked out, which is what the generated open areas are checked against;
+  open offices are blocked out, which is what the traced open areas are checked against;
   the photos are also a handy cross-check for room names.
-- **Who sits where** lives in `src/data/gateway/occupants.ts`: plan room number → names. A
-  room with occupants shows their names under its number on the map, in the floor list, in the
-  tooltip and in the room details, and the search box finds the room by any part of a name.
-  `npm run occupants` regenerates the file from the EECS faculty directory
-  (<https://www2.eecs.berkeley.edu/Faculty/Lists/faculty.html>), keeping only faculty with a
-  Gateway office; the *Refresh faculty occupants* workflow does the same monthly or on demand
-  and opens a pull request. See [`tools/faculty/README.md`](./tools/faculty/README.md). Rooms
-  that match no space are logged to the console on start. The names written across offices on
-  the colour space-assignment sheets (staff, lecturers, and faculty outside EECS) are in
-  `src/data/gateway/sheet_occupants.ts`, regenerated by `npm run names`
-  (`tools/departments/import_names.py`) and merged under the directory's names: the directory
-  wins where both name a person. Sheet spellings are the sheets' own.
-- **Which department a room belongs to** lives in `src/data/gateway/departments.ts`: space id →
-  department, plus the Level 1 rooms marked reservable. `npm run departments` regenerates it from
-  the colour space-assignment sheets (`floorplans/architect-pdfs/floorplans/space-assignments_floor-*_2026-06-21.pdf`),
-  in which each department's rooms are shaded and a legend names the colours; a room is tagged
-  with the department whose shading covers at least half of it. See
-  [`tools/departments/README.md`](./tools/departments/README.md). The department shows in the
-  room details, under the room in the floor list and in search results, and search finds rooms
-  by department name. The sheets' line work is identical to the plans the map is traced from, so
-  they add no wall geometry.
-- The side panel lists the current floor's rooms; **All floors** switches it to every floor at
-  once, grouped by floor, and picking a room from another floor opens that floor. Rooms the plan
-  leaves unnumbered (drawn as plain "Room"s) are not listed.
-- Hearst Avenue, north of the building, is hand-placed in `src/data/gateway/streets.ts` and
-  drawn on every floor for orientation.
-- Run the app; data problems (duplicate ids, unknown floors) are logged to the console.
+
+### On the site
+
+- The side panel lists the current floor's rooms in room-number order; **All floors**
+  switches it to every floor at once, grouped by floor, and picking a room from another floor
+  opens that floor. Rooms the plan leaves unnumbered and nobody has named yet (`room-7`) are
+  drawn but not listed.

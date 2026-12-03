@@ -264,6 +264,8 @@ button { font: inherit; color: inherit; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 18px; }
 .facts dt { color: var(--text-muted); }
 .facts dd { margin: 0; }
+.facts a { color: var(--accent); }
+.department__more { display: block; color: var(--text-muted); font-size: 0.85em; line-height: 1.35; }
 .occupants { line-height: 1.4; }
 .tag {
   display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;

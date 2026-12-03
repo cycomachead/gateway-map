@@ -1,16 +1,32 @@
-"""Write src/data/gateway/level*.ts from the <floor>_rooms.json files.
+"""Write the map's shapes (data/shapes/floor-*.yaml) from the <floor>_rooms.json files.
 
-Usage: python3 emit_ts.py <workdir> <src/data/gateway dir> [--reframe]
+Usage: python3 emit.py <workdir> [<data dir>] [--reframe] [--overwrite-edited]
 
 Every floor is mapped into one shared frame: the PDF point grid of the upper-floor sheets
 (which are all drawn in the same position), shifted so the building starts near the origin.
 The Lower Level sheet is drawn at another scale and rotation and is registered with the
 similarity transform in floors.py.
 
-The frame origin is recorded in frame.ts (`ORIGIN`) and kept on later runs while the building
-still fits in it (`--reframe` recomputes it), so a single floor can be regenerated
-(`gen.py ... 4`) into a workdir holding only that floor and still land in the shared frame,
+The frame is recorded in data/building.yaml (`frame:`) and kept on later runs while the
+building still fits in it (`--reframe` recomputes it), so a single floor can be regenerated
+(`gen2.py ... 4`) into a workdir holding only that floor and still land in the shared frame,
 and a full rerun does not shift every coordinate by a rounding point.
+
+What goes where (see tools/mapdata.py):
+
+- The shapes file of each traced floor is rewritten, except for shapes somebody edited by
+  hand since the last trace, which are kept (`--overwrite-edited` takes the trace instead;
+  deleting a shape's line gets just that one traced again). The fingerprints that tell the
+  two apart are in tools/notes/traced-shapes.json.
+- A room traced for the first time gets an entry in data/rooms/floor-*.yaml with what the
+  plan says about it (name, type, icon ...). A room that already has an entry is never
+  touched: from then on its name, type and the rest are edited there, by people.
+- The tracer hands out the ids of the rooms the plans leave unnumbered (`room-12`): a room
+  keeps its id from one trace to the next (it is matched by where it is), and a new one gets
+  the next free number.
+
+With a `<data dir>` other than the repository's (a scratch copy holding building.yaml, for
+difflevels.py), the trace is written as it is and no notes are kept.
 """
 import json
 import math
@@ -22,6 +38,9 @@ from shapely.geometry import MultiPolygon, Point, Polygon
 
 from floors import FLOORS, category, display_name, wing
 from rooms import flatten_arcs
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import mapdata  # noqa: E402
 
 PAD = 20.0
 FRAME_SLACK = 6.0  # pt; an outline may stick this far into the padding before the frame is recomputed
@@ -129,51 +148,71 @@ def frame(data):
     return x0, y0, max(xs) - x0 + PAD, max(ys) - y0 + PAD
 
 
-def read_frame(path):
-    """(x0, y0, width, height) from an existing frame.ts."""
-    src = open(path).read()
-    f = re.search(r'FRAME = \{ width: ([\d.]+), height: ([\d.]+) \}', src)
-    o = re.search(r'ORIGIN = \{ x: ([\d.-]+), y: ([\d.-]+) \}', src)
-    if not f or not o:
-        raise SystemExit(f'{path} has no FRAME/ORIGIN; run with every floor present to define the frame')
-    return float(o.group(1)), float(o.group(2)), float(f.group(1)), float(f.group(2))
+NO_TAG = {'rm.'}  # an abbreviation on the plan, not a word anyone searches for
 
 
-def fmt_poly(poly):
-    return '[' + ', '.join(f'[{p[0]:.1f}, {p[1]:.1f}]' if len(p) < 3 or not p[2] else f'[{p[0]:.1f}, {p[1]:.1f}, {p[2]:.4f}]' for p in poly) + ']'
+def room_fields(rid, w, cat, extra):
+    """What a newly traced room's entry in data/rooms says, from what the tracer knows of it:
+    the plan's name without the room number, the type, and only what cannot be worked out
+    from those (a label other than the number, a wing the number does not give, the words of
+    the plan's name that the room's name lost)."""
+    numbered = bool(mapdata.ROOM_NUMBER.match(rid))
+    full, label, tags = extra.get('name') or '', extra.get('label'), list(extra.get('tags') or [])
+    anonymous = not numbered and full == 'Room' and not label
+    name = None if anonymous else full[:-len(rid)].rstrip() if numbered and full.endswith(' ' + rid) else full
+    fields = {'name': name, 'type': cat, 'icon': extra.get('icon')}
+    if label is not None and label != ('' if anonymous else rid if numbered else name):
+        fields['label'] = label
+    if extra.get('caption'):
+        fields['caption'] = True if extra['caption'] == name else extra['caption']
+    if w and w != wing(rid):
+        fields['wing'] = w
+    words = set(re.findall(r'[a-z0-9]+', full.lower()))
+    fields['tags'] = [t for t in tags if t not in NO_TAG and not (anonymous and t == 'unnumbered')
+                      and not set(re.findall(r'[a-z0-9]+', t.lower())) <= words]
+    return fields
 
 
-def ts_str(s):
-    return "'" + s.replace('\\', '\\\\').replace("'", "\\'").replace('\n', '\\n') + "'"
+STABLE_IOU = 0.3  # an unnumbered room overlapping an earlier one this much is the same room
 
 
-def emit_floor(fid, d, x0, y0, out_dir):
+def stable_room_ids(fid, rooms, fields, data_dir):
+    """The rooms the plans leave unnumbered are numbered by the tracer (`room-12`). So that
+    what people write about one stays with it, a room keeps the id of the earlier `room-N`
+    it lies on (the best overlap first), and a room that is new takes the next number never
+    used on the floor. Returns the rooms and their fields under the lasting ids."""
+    is_ours = re.compile(r'room-(\d+)$')
+    have = (mapdata.read_shapes(fid, data_dir) or {'rooms': {}})['rooms']
+    known = set(have) | set(mapdata.read_room_info(fid, data_dir))
+    geom = lambda shape: Polygon(mapdata.flatten(shape['polygon'])).buffer(0)
+    old = {k: geom(v) for k, v in have.items() if is_ours.match(k)}
+    new = {k: geom(v) for k, v in rooms.items() if is_ours.match(k)}
+    pairs = []
+    for k, g in new.items():
+        for o, h in old.items():
+            union = g.union(h).area
+            iou = g.intersection(h).area / union if union else 0.0
+            if iou >= STABLE_IOU:
+                pairs.append((iou, k, o))
+    rename, taken = {}, set()
+    for _, k, o in sorted(pairs, reverse=True):
+        if k not in rename and o not in taken:
+            rename[k] = o
+            taken.add(o)
+    free = max([int(is_ours.match(k).group(1)) for k in known if is_ours.match(k)], default=0) + 1
+    for k in new:
+        if k not in rename:
+            rename[k] = f'room-{free}'
+            free += 1
+    return ({rename.get(k, k): v for k, v in rooms.items()}, {rename.get(k, k): v for k, v in fields.items()},
+            sum(1 for k in new if rename[k] not in old))
+
+
+def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
     cfg = FLOORS[fid]
     tf = similarity(cfg['transform'])
     to_frame = lambda poly: [(lambda q, rest: (q[0] - x0, q[1] - y0, *rest))(tf(p[0], p[1]), p[2:]) for p in poly]
-    lines = []
-    lines.append(f"// GENERATED by tools/trace_cad/emit_ts.py from the CAD plan '{cfg['source']}' — do not edit by hand.")
-    lines.append('// Coordinates are the shared floor frame (PDF points of the upper-floor sheets, origin shifted; see tools/trace_cad/README.md).')
-    lines.append("import type { DoorSpec, PoiSpec, RoomSpec } from './floor';")
-    lines.append("import type { XY } from '../helpers';")
-    lines.append('')
     outlines = [to_frame(o) for o in d['outlines']]
-    lines.append(f'export const outline: XY[] = {fmt_poly(outlines[0])};')
-    lines.append('export const islands: XY[][] = [' + ', '.join(fmt_poly(o) for o in outlines[1:]) + '];')
-    lines.append('')
-    lines.append('/** Desks in the open workspaces (worksurface outlines), drawn for orientation only. */')
-    lines.append('export const desks: XY[][] = [' + ', '.join(fmt_poly(to_frame(dsk)) for dsk in d.get('desks', [])) + '];')
-    def door_ts(dr):
-        flags = ['leaves: 2'] if dr.get('leaves', 1) == 2 else []
-        if dr.get('show'):
-            flags.append('show: true')
-        if dr.get('name'):
-            flags.append(f"name: {ts_str(dr['name'])}")
-        return '[' + fmt_poly(to_frame([dr['a'], dr['b'], dr['o']]))[1:-1] + (', { ' + ', '.join(flags) + ' }' if flags else '') + ']'
-    doors_at = len(lines)  # written once the rooms are final: a marker may sit on a room's edge
-    lines.append('')
-    lines.append('')
-    lines.append('export const rooms: RoomSpec[] = [')
     entries = []  # (priority, wing, id, category, polygon, extra); lower priority keeps its shape
     seen = {}
     for r in sorted(d['rooms'], key=lambda r: (r['kind'] != 'room', r['id'])):
@@ -185,8 +224,6 @@ def emit_floor(fid, d, x0, y0, out_dir):
         seen[rid] = seen.get(rid, 0) + 1
         if seen[rid] > 1:
             rid = f"{rid}-{seen[rid]}"
-        if r['id'] in cfg['rename']:  # a room whose use differs from the plan's label
-            r = {**r, 'name': cfg['rename'][r['id']]}
         cat = category(r['name'], r['id'])
         name = display_name(r['name'], r['id']) if r['id'] != 'terrace' else 'Roof Terrace'
         w = wing(r['id'])
@@ -204,8 +241,6 @@ def emit_floor(fid, d, x0, y0, out_dir):
         extra = with_icon(extra)
         if cat == 'copy':  # every copy room carries the printer, whatever the plan calls it
             extra.setdefault('icon', 'printer')
-        if r['id'] in cfg['icons']:  # a pictogram the floor config gives a room (the help desk's computer)
-            extra['icon'] = cfg['icons'][r['id']]
         entries.append((0 if r['kind'] == 'room' else 2, w, rid, cat, r['polygon'], extra))
     for st in d.get('atrium_stairs', []):  # the stairs winding inside the atrium's rail, with the way they go
         up = st['goes'] == 'up'
@@ -374,26 +409,49 @@ def emit_floor(fid, d, x0, y0, out_dir):
     snapped = snap_doors(doors, entries)
     if snapped:
         print(f"  floor {fid}: {snapped} door markers moved onto a room's edge")
-    lines[doors_at] = 'export const doors: DoorSpec[] = [' + ', '.join(door_ts(dr) for dr in doors) + '];'
+    rooms, fields = {}, {}
     for _, w, rid, cat, poly, extra in entries:
+        shape = {'polygon': to_frame(poly)}
         if extra.get('holes'):
-            extra = {**extra, 'holes': [to_frame(h) for h in extra['holes']]}
+            shape['holes'] = [to_frame(h) for h in extra['holes']]
         if extra.get('arrow'):
-            extra = {**extra, 'arrow': to_frame(extra['arrow'])}
-        lines.append(f"  [{ts_str(w) if w else 'undefined'}, {ts_str(rid)}, {ts_str(cat)}, {fmt_poly(to_frame(poly))}, {fmt_extra(extra)}],")
-    lines.append('];')
-    lines.append('')
-    lines.append('export const pois: PoiSpec[] = [')
+            shape['arrow'] = to_frame(extra['arrow'])
+        rooms[rid] = shape
+        fields[rid] = room_fields(rid, w, cat, extra)
+    rooms, fields, fresh = stable_room_ids(fid, rooms, fields, out_dir)
+    if fresh:
+        print(f'  floor {fid}: {fresh} unnumbered rooms are new and take new ids')
+    pois = []
     for i, (ex, ey) in enumerate(d.get('exits', []), 1):
         X, Y = tf(ex, ey)
-        lines.append(f"  ['entrance-{i}', 'Entrance {i}', 'exit', [{X - x0:.1f}, {Y - y0:.1f}]],")
+        pois.append({'id': f'entrance-{i}', 'name': f'Entrance {i}', 'kind': 'exit', 'at': (X - x0, Y - y0)})
     for pid, name, kind, (px, py), *desc in cfg['pois']:
         X, Y = tf(px, py)
-        lines.append(f"  [{ts_str(pid)}, {ts_str(name)}, {ts_str(kind)}, [{X - x0:.1f}, {Y - y0:.1f}]{', ' + ts_str(desc[0]) if desc else ''}],")
-    lines.append('];')
-    lines.append('')
-    open(os.path.join(out_dir, f'level{fid}.ts'), 'w').write('\n'.join(lines))
-    print(f'level{fid}.ts: {len(d["rooms"])} rooms + {len(cfg["named"])} named regions, {len(d.get("desks", []))} desks, {len(d.get("doors", []))} doors')
+        pois.append({'id': pid, 'name': name, 'kind': kind, 'at': (X - x0, Y - y0), **({'description': desc[0]} if desc else {})})
+    traced = {
+        'outline': outlines[0],
+        'islands': outlines[1:],
+        'rooms': rooms,
+        'doors': [{'a': a, 'b': b, 'open': o, 'leaves': dr.get('leaves', 1), 'shown': bool(dr.get('show')), 'name': dr.get('name') or ''}
+                  for dr in doors for a, b, o in [to_frame([dr['a'], dr['b'], dr['o']])]],
+        'pois': pois,
+        'desks': [to_frame(dsk) for dsk in d.get('desks', [])],
+    }
+    shown = os.path.relpath(mapdata.shapes_path(fid, out_dir))
+    wrote = mapdata.write_shapes(fid, traced, data=out_dir, notes=notes, overwrite_edited=overwrite_edited)
+    print(f'{shown}: {len(d["rooms"])} rooms + {len(cfg["named"])} named regions, {len(d.get("desks", []))} desks, {len(d.get("doors", []))} doors')
+    if wrote['kept']:
+        print(f'  kept as edited by hand (not retraced): {", ".join(wrote["kept"])}')
+    if wrote['dropped']:
+        print(f'  no longer traced, removed: {", ".join(wrote["dropped"])}')
+    listed = mapdata.add_traced_rooms(fid, fields, data=out_dir)
+    shown = os.path.relpath(mapdata.rooms_path(fid, out_dir))
+    if listed['added']:
+        print(f'{shown}: new rooms added: {", ".join(listed["added"])}')
+    if listed['removed']:
+        print(f'{shown}: unnamed rooms that are gone removed: {", ".join(listed["removed"])}')
+    if listed['orphans']:
+        print(f'{shown}: these rooms are listed but no longer drawn; delete their entries or draw them (the site will not build): {", ".join(listed["orphans"])}')
 
 
 def tidy_room(poly):
@@ -795,7 +853,8 @@ def shrink_wall(quad, other):
     pts = np.array(x.exterior.coords if x.geom_type == 'Polygon' else [c for p in getattr(x, 'geoms', []) if p.geom_type == 'Polygon' for c in p.exterior.coords], float)
     if len(pts) < 3:
         return None
-    ccw = 1 if np.cross(Q[1] - Q[0], Q[2] - Q[1]) > 0 else -1
+    (ax, ay), (bx, by) = Q[1] - Q[0], Q[2] - Q[1]
+    ccw = 1 if ax * by - ay * bx > 0 else -1  # the z of the cross product (np.cross no longer takes 2-D vectors)
     best = None
     for i in range(4):
         a, b = Q[i], Q[(i + 1) % 4]
@@ -1057,46 +1116,33 @@ def region_at(unlabelled, x, y):
     return u if d >= -8 else None
 
 
-def fmt_extra(extra):
-    parts = []
-    for k, v in extra.items():
-        if k == 'holes':
-            parts.append(f"{k}: [{', '.join(fmt_poly(h) for h in v)}]")
-        elif k == 'arrow':
-            parts.append(f'{k}: {fmt_poly(v)}')
-        elif isinstance(v, list):
-            parts.append(f"{k}: [{', '.join(ts_str(t) for t in v)}]")
-        else:
-            parts.append(f'{k}: {ts_str(v)}')
-    return '{ ' + ', '.join(parts) + ' }'
-
-
-def main(workdir, out_dir, reframe=False):
+def main(workdir, out_dir=mapdata.DATA, reframe=False, overwrite_edited=False):
     data = load(workdir)
-    frame_path = os.path.join(out_dir, 'frame.ts')
+    out_dir = os.path.abspath(out_dir)
+    if not os.path.exists(os.path.join(out_dir, 'building.yaml')):
+        raise SystemExit(f'{out_dir} has no building.yaml (copy data/building.yaml there: it names the floors and holds the frame)')
+    # notes are kept for the repository's own data only; a scratch copy gets the plain trace
+    notes = mapdata.NOTES if os.path.samefile(out_dir, mapdata.DATA) else None
     fits = False
-    if os.path.exists(frame_path) and not reframe:
-        # Keep the frame the levels are already drawn in (so hand-placed coordinates such as
+    if not reframe:
+        # Keep the frame the floors are already drawn in (so hand-placed coordinates such as
         # the street stay put) as long as the traced outlines still fit in it; `--reframe`
         # forces a new one. Only some floors traced: the frame is kept regardless.
-        x0, y0, w, h = read_frame(frame_path)
+        x0, y0, w, h = mapdata.read_frame(out_dir)
         nx, ny, nw, nh = frame(data)
         fits = len(data) < len(FLOORS) or (nx >= x0 - FRAME_SLACK and ny >= y0 - FRAME_SLACK and nx + nw <= x0 + w + FRAME_SLACK and ny + nh <= y0 + h + FRAME_SLACK)
         print(f'floors {", ".join(sorted(data))}: keeping the existing frame' if fits else 'traced outlines fall outside the existing frame: recomputing it')
     if not fits:
-        x0, y0, w, h = frame(data)
-        open(frame_path, 'w').write(
-            '// GENERATED by tools/trace_cad/emit_ts.py — do not edit by hand.\n'
-            '/** Shared floor frame: every level is drawn in this coordinate box. */\n'
-            f'export const FRAME = {{ width: {w:.0f}, height: {h:.0f} }};\n'
-            '/** Sheet point (upper-floor PDFs) at the frame origin; lets one floor be regenerated alone. */\n'
-            f'export const ORIGIN = {{ x: {x0:.0f}, y: {y0:.0f} }};\n'
-        )
+        x0, y0, w, h = (round(v) for v in frame(data))
+        mapdata.write_frame(x0, y0, w, h, out_dir)
         print(f'frame {w:.0f} x {h:.0f}')
     for fid, d in data.items():
-        emit_floor(fid, d, x0, y0, out_dir)
+        emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited)
 
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if a != '--reframe']
-    main(args[0], args[1], reframe='--reframe' in sys.argv)
+    flags = {'--reframe', '--overwrite-edited'}
+    args = [a for a in sys.argv[1:] if a not in flags]
+    if not args or len(args) > 2:
+        raise SystemExit(__doc__)
+    main(*args, reframe='--reframe' in sys.argv, overwrite_edited='--overwrite-edited' in sys.argv)

@@ -57,6 +57,8 @@ export const CATEGORY_LABELS: Record<SpaceCategory, string> = {
 /** Pictograms drawn above a room's label (the restroom signs, a stair, a copy room's printer). */
 export type SpaceIcon = 'man' | 'woman' | 'all-gender' | 'stairs' | 'printer' | 'computer';
 
+export const SPACE_ICONS: SpaceIcon[] = ['man', 'woman', 'all-gender', 'stairs', 'printer', 'computer'];
+
 export interface Space {
   id: string;
   name: string;
@@ -99,6 +101,19 @@ export type PoiKind =
   | 'lactation'
   | 'meditation'
   | 'accessible';
+
+export const POI_KINDS: PoiKind[] = [
+  'elevator',
+  'stairs',
+  'restroom',
+  'exit',
+  'cafe',
+  'info',
+  'porch',
+  'lactation',
+  'meditation',
+  'accessible',
+];
 
 export const POI_LABELS: Record<PoiKind, string> = {
   elevator: 'Elevator',
@@ -162,10 +177,54 @@ export interface Street {
   width: number;
 }
 
+/** What is known about a department beyond the short name rooms carry (`Space.department`). */
+export interface Department {
+  /** The full name, e.g. "Department of Statistics" for STAT. */
+  name?: string;
+  /** The department's website. */
+  url?: string;
+}
+
 export interface Building {
   name: string;
   floors: Floor[];
   spaces: Space[];
   pois: Poi[];
   streets?: Street[];
+  /** Departments by short name (the value of `Space.department`). */
+  departments?: Record<string, Department>;
 }
+
+/** [x, y] pairs are terser than points in the bundled data; a third value is the edge's bulge (see Point). */
+export type XY = [number, number] | [number, number, number];
+
+/**
+ * The building as the build hands it to the site: `data/*.yaml` checked and joined by
+ * `src/data/compile.ts`, with shapes still as terse [x, y] lists (`building.ts` turns them
+ * into points).
+ */
+export interface BuildingData {
+  name: string;
+  defaultFloorId: string;
+  frame: { width: number; height: number };
+  floors: FloorData[];
+  spaces: SpaceData[];
+  pois: PoiData[];
+  streets: StreetData[];
+  departments: Record<string, Department>;
+}
+
+export interface FloorData {
+  id: string;
+  label: string;
+  level: number;
+  outline: XY[];
+  islands?: XY[][];
+  desks?: XY[][];
+  doors?: DoorData[];
+}
+
+export type SpaceData = Omit<Space, 'polygon' | 'holes' | 'arrow'> & { polygon: XY[]; holes?: XY[][]; arrow?: XY[] };
+export type DoorData = Omit<Door, 'a' | 'b' | 'open'> & { a: XY; b: XY; open: XY };
+export type PoiData = Omit<Poi, 'at'> & { at: XY };
+export type StreetData = Omit<Street, 'path'> & { path: XY[] };
