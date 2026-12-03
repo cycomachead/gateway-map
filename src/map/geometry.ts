@@ -7,6 +7,9 @@ export interface BBox {
   height: number;
 }
 
+/** How far a flattened arc may stand from the arc itself, in floor units. */
+const FLATTEN_SAG = 0.5;
+
 interface Arc {
   cx: number;
   cy: number;
@@ -47,7 +50,10 @@ function arcBetween(a: Point, b: Point, bulge: number): Arc | null {
 
 /**
  * Approximates the outline (including arcs) with straight segments. Used for bbox,
- * centroid, and anything else that wants plain polygon math.
+ * centroid, and anything else that wants plain polygon math. An arc is cut into pieces of
+ * at most `maxSegmentAngle`, and into enough of them that no piece bows more than
+ * `FLATTEN_SAG` from its chord: a facade's long, shallow arc turns through a few degrees
+ * only, yet stands tens of units off its chord.
  */
 export function flatten(points: Point[], maxSegmentAngle = Math.PI / 12): Point[] {
   const out: Point[] = [];
@@ -57,7 +63,10 @@ export function flatten(points: Point[], maxSegmentAngle = Math.PI / 12): Point[
     out.push({ x: a.x, y: a.y });
     const arc = arcBetween(a, b, a.bulge ?? 0);
     if (!arc) continue;
-    const steps = Math.max(1, Math.ceil(Math.abs(arc.sweep) / maxSegmentAngle));
+    const sweep = Math.abs(arc.sweep);
+    // a piece turning through t bows r(1 - cos(t/2)) from its chord
+    const bySag = arc.r > FLATTEN_SAG ? sweep / (2 * Math.acos(1 - FLATTEN_SAG / arc.r)) : 1;
+    const steps = Math.max(1, Math.ceil(sweep / maxSegmentAngle), Math.ceil(bySag - 1e-9));
     for (let s = 1; s < steps; s++) {
       const ang = arc.a0 + (arc.sweep * s) / steps;
       out.push({ x: arc.cx + arc.r * Math.cos(ang), y: arc.cy + arc.r * Math.sin(ang) });

@@ -48,9 +48,14 @@ def read_rooms(level: str):
     return rooms
 
 
+FLATTEN_SAG = 0.5  # how far a flattened arc may stand from the arc itself (as in geometry.ts)
+
+
 def flatten(poly, max_angle=math.pi / 12):
     """Polygon vertices with every bulged edge replaced by points along its arc (the same
-    construction as src/map/geometry.ts: positive bulge bows to the right of travel, y down)."""
+    construction as src/map/geometry.ts: positive bulge bows to the right of travel, y down;
+    pieces of at most `max_angle` that bow at most FLATTEN_SAG from their chords, so a
+    facade's long shallow arc is not cut down to its chord)."""
     out = []
     n = len(poly)
     for i in range(n):
@@ -79,7 +84,8 @@ def flatten(poly, max_angle=math.pi / 12):
         while d > math.pi:
             d -= 2 * math.pi
         sweep = math.copysign(theta, d) if d else theta
-        steps = max(1, math.ceil(abs(sweep) / max_angle))
+        by_sag = abs(sweep) / (2 * math.acos(1 - FLATTEN_SAG / r)) if r > FLATTEN_SAG else 1
+        steps = max(1, math.ceil(abs(sweep) / max_angle), math.ceil(by_sag - 1e-9))
         for k in range(1, steps):
             ang = a0 + sweep * k / steps
             out.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))

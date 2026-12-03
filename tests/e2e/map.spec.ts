@@ -147,6 +147,92 @@ test('every floor shows its atrium, and floor 5 its roof terrace', async ({ page
   expect(d.match(/M/g)?.length).toBeGreaterThan(1);
 });
 
+// The piazzas the website floor plans shade gold (tools/trace_colour): the plan's numbered ones
+// and, as `piazza-n`, those the CAD sheets leave without a label.
+const PIAZZAS: Record<string, string[]> = {
+  '1': ['1004', 'piazza-1', 'piazza-2', 'piazza-3'],
+  '2': ['2002', '2004', '2005', '2007', 'piazza-1', 'piazza-2'],
+  '3': ['3002', '3004', '3005', '3007', 'piazza-1', 'piazza-2'],
+  '4': ['4002', '4004', '4005', '4007', 'piazza-1', 'piazza-2'],
+};
+
+test('the piazzas are smooth shapes traced from the website plans, clear of every room', async ({ page }) => {
+  for (const [label, ids] of Object.entries(PIAZZAS)) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await expect(page.locator('#map [data-floor-id]')).toHaveAttribute('data-floor-id', label);
+    for (const id of ids) {
+      const space = page.locator(`#map [data-space-id="${label}-${id}"]`);
+      await expect(space).toHaveClass(/space--study/);
+      const d = (await space.locator('.space__shape').getAttribute('d')) ?? '';
+      // a few sweeping arcs, not a zigzag traced around the furniture, and no holes for chairs
+      expect(d.match(/A/g)?.length ?? 0, `${label}-${id} arcs`).toBeGreaterThanOrEqual(3);
+      expect(d.match(/[LA]/g)?.length ?? 0, `${label}-${id} edges`).toBeLessThan(40);
+      expect(d.match(/M/g)?.length, `${label}-${id} rings`).toBe(1);
+    }
+    // every piazza lies inside the building and on no other room
+    const stray = await page.evaluate((spaceIds) => {
+      const outlines = [...document.querySelectorAll<SVGPathElement>('#map .floor__outline')];
+      const shapes = [...document.querySelectorAll<SVGGElement>('#map [data-space-id]')].map((g) => ({
+        id: g.dataset.spaceId!,
+        path: g.querySelector<SVGPathElement>('.space__shape')!,
+      }));
+      const found: string[] = [];
+      for (const id of spaceIds) {
+        const own = shapes.find((s) => s.id === id)!.path;
+        const length = own.getTotalLength();
+        for (let i = 0; i < 150; i++) {
+          const at = own.getPointAtLength((length * i) / 150);
+          const p = new DOMPoint(at.x, at.y);
+          if (!outlines.some((o) => o.isPointInFill(p))) found.push(`${id} leaves the building`);
+          const other = shapes.find((s) => s.id !== id && s.path.isPointInFill(p));
+          if (other) found.push(`${id} runs over ${other.id}`);
+        }
+      }
+      return [...new Set(found)];
+    }, ids.map((id) => `${label}-${id}`));
+    expect(stray).toEqual([]);
+  }
+});
+
+test('the unnumbered piazzas are named, labelled and listed', async ({ page }) => {
+  await page.getByRole('button', { name: '3', exact: true }).click();
+  const piazza = page.locator('#map [data-space-id="3-piazza-1"]');
+  await expect(piazza.locator('text').first()).toHaveText('Piazza');
+  await piazza.locator('.space__shape').click({ force: true });
+  await expect(page).toHaveURL(/room=3-piazza-1/);
+  await expect(page.locator('#panel')).toContainText('Piazza – Informal Collab');
+  // Floor 1's are open study spaces, as the plan calls its numbered one
+  await page.getByRole('button', { name: '1', exact: true }).click();
+  await expect(page.locator('#map [data-space-id="1-piazza-1"] text').first()).toHaveText('Open Study');
+});
+
+test('floors 2–4 take their outline from the website plan: straight facades and arcs for the bays', async ({ page }) => {
+  for (const label of ['2', '3', '4']) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    await expect(page.locator('#map [data-floor-id]')).toHaveAttribute('data-floor-id', label);
+    const d = (await page.locator('#map .floor__outline').first().getAttribute('d')) ?? '';
+    expect(d.match(/A/g)?.length ?? 0).toBeGreaterThan(20);
+    expect(d.match(/[LA]/g)?.length ?? 0).toBeLessThan(70);
+    // no room reaches outside it
+    const outside = await page.evaluate(() => {
+      const outline = document.querySelector<SVGPathElement>('#map .floor__outline')!;
+      const out: string[] = [];
+      for (const g of document.querySelectorAll<SVGGElement>('#map [data-space-id]')) {
+        const path = g.querySelector<SVGPathElement>('.space__shape')!;
+        const length = path.getTotalLength();
+        let n = 0;
+        for (let i = 0; i < 60; i++) {
+          const at = path.getPointAtLength((length * i) / 60);
+          if (!outline.isPointInFill(new DOMPoint(at.x, at.y))) n++;
+        }
+        if (n > 1) out.push(g.dataset.spaceId!);
+      }
+      return out;
+    });
+    expect(outside).toEqual([]);
+  }
+});
+
 test('the lower level has round study spaces B1030 and B1010', async ({ page }) => {
   await page.getByRole('button', { name: 'LL', exact: true }).click();
   for (const id of ['0-b1030', '0-b1010']) {
