@@ -19,6 +19,7 @@
     "occupants": "python3 tools/faculty/import_faculty.py",
     "departments": "python3 tools/departments/import_departments.py",
     "names": "python3 tools/departments/import_names.py",
+    "markup": "python3 tools/markup/apply.py",
     "shapes": "python3 tools/trace_colour/trace.py"
   },
   "devDependencies": {

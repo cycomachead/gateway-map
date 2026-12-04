@@ -1068,13 +1068,13 @@ atrium:
 
 ne-restroom:
   name: Men's Restroom
-  type: service
+  type: restroom
   icon: man
   wing: Northeast
 
 ne-restroom-2:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   wing: Northeast
@@ -1089,12 +1089,12 @@ east-stair:
 
 sw-restroom:
   name: Women's Restroom
-  type: service
+  type: restroom
   icon: woman
 
 sw-restroom-2:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   tags: [all gender]

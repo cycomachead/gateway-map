@@ -47,6 +47,19 @@ test('offices are plain offices, and 1110 is a four-walled meeting room', async 
   await expect(page.locator('#panel h2')).toHaveText('Meeting Room 1110');
 });
 
+test('Floor 1 has its front desk, its gender neutral restroom, and the stair down from the atrium', async ({ page }) => {
+  await page.goto('/floor-1');
+  const desk = page.locator('#map [data-space-id="1-piazza-2"]');
+  await expect(desk).toHaveAttribute('aria-label', 'Front Desk');
+  await expect(desk).toHaveClass(/space--amenity/);
+  const restroom = page.locator('#map [data-space-id="1-room-14"]');
+  await expect(restroom).toHaveAttribute('aria-label', 'Gender Neutral Restroom');
+  await expect(restroom).toHaveClass(/space--restroom/);
+  // restrooms are a kind of their own, apart from the services
+  await expect(page.locator('#map [data-space-id="1-ne-restroom"]')).toHaveClass(/space--restroom/);
+  await expect(page.locator('#map [data-space-id="1-main-stair"]')).toHaveAttribute('aria-label', 'Main Stair');
+});
+
 test('restrooms are named and carry an icon on every floor', async ({ page }) => {
   for (const floor of ['2', '3', '4']) {
     await page.getByRole('button', { name: floor, exact: true }).click();
@@ -81,18 +94,32 @@ test('restrooms are named and carry an icon on every floor', async ({ page }) =>
   await expect(page.locator('#map [data-space-id="0-sw-restrooms"]')).toHaveCount(0);
 });
 
-test('the Info button opens INFO.md rendered as a dialog', async ({ page }) => {
-  const info = page.getByRole('dialog', { name: 'Gateway Building Info' });
-  await expect(info).toBeHidden();
-  await page.getByRole('button', { name: 'Info', exact: true }).click();
-  await expect(info).toBeVisible();
-  await expect(info.getByRole('heading', { level: 3 })).toHaveText(['Room Numbers', 'Site Features']);
-  await expect(info).toContainText('Northeast side of the building');
-  await expect(info.locator('kbd', { hasText: '?' })).toBeVisible();
-  await expect(info.locator('li')).toHaveCount(7);
-  await info.getByRole('button', { name: 'Close' }).click();
-  await expect(info).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Info', exact: true })).toBeFocused();
+test('INFO.md is shown in About, and HELP.md under the keyboard shortcuts', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'Info', exact: true })).toHaveCount(0);
+  const about = page.getByRole('dialog', { name: 'About Gateway Map' });
+  await page.getByRole('button', { name: 'About' }).click();
+  await expect(about.getByRole('heading', { level: 3 })).toHaveText(['Room Numbers']);
+  await expect(about).toContainText('Northeast side of the building');
+  await expect(about.locator('#about-info li')).toHaveCount(3);
+  await about.getByRole('button', { name: 'Close' }).click();
+
+  const help = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await page.getByRole('button', { name: 'Help and keyboard shortcuts' }).click();
+  await expect(help).toBeVisible();
+  await expect(help.getByRole('heading', { name: 'Using the map' })).toBeVisible();
+  await expect(help.locator('.dialog__help li')).toHaveCount(5);
+  await expect(help).toContainText('route from the main entrance');
+  await help.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('button', { name: 'Help and keyboard shortcuts' })).toBeFocused();
+});
+
+test('Corrections is a floating button at the lower left of the map', async ({ page }) => {
+  const button = page.getByRole('button', { name: 'Corrections', exact: true });
+  const [box, stage] = [(await button.boundingBox())!, (await page.locator('.stage').boundingBox())!];
+  expect(box.x - stage.x).toBeLessThan(80); // beside the floor buttons on a phone
+  expect(stage.y + stage.height - (box.y + box.height)).toBeLessThan(40);
+  await button.click();
+  await expect(page.locator('#corrections h2')).toHaveText('Corrections');
 });
 
 test('the fare gates in front of the Northeast elevators are a named room on Floor 1', async ({ page }) => {

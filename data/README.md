@@ -47,7 +47,7 @@ A room is an entry in its floor's rooms file, under its **room number**:
 | Field | Meaning |
 | --- | --- |
 | `name` | What the room is: `Office`, `Huddle Room`, `Drone Lab`. Leave the number out; the site adds it ("Office 4163"). |
-| `type` | **Required.** Sets the room's colour and which filter it answers to. One of `classroom`, `lab`, `office`, `meeting`, `focus`, `open`, `study`, `amenity`, `service`, `copy`, `circulation`. |
+| `type` | **Required.** Sets the room's colour and which filter it answers to. One of `classroom`, `lab`, `office`, `meeting`, `focus`, `open`, `study`, `amenity`, `restroom`, `service`, `copy`, `circulation`. |
 | `occupants` | The people whose room it is, one per line. They are drawn in the room, listed in its details, and found by the search. |
 | `department` | Who the room is assigned to, by its short name (`EECS`). Must be one of the `departments` in `building.yaml` (add a new one there first; see below). |
 | `icon` | A pictogram drawn above the label: `man`, `woman`, `all-gender`, `stairs`, `printer`, `computer`. |
@@ -123,7 +123,13 @@ half circle, negative bows the other way). A room with a cut-out or a direction 
 written `{ polygon: [...], holes: [[...]], arrow: [...] }`.
 
 The file also has the floor's `outline` (and `islands`, separate blocks such as Floor 1's
-Southwest block), `doors`, `pois` (the entrance markers) and `desks`.
+Southwest block), `doors`, `pois` (the entrance markers), `desks`, and `swings`: every door
+the plans draw as `[hinge, strike, where the leaf stands open]`, which is where directions pass
+through walls.
+
+`markup.json`, beside these files, holds what directions need and the plans do not say (doors
+added by hand, key cards, entrances, water fountains...). It is written by the Markup panel's
+export through `npm run markup` (see the main README), not by hand.
 
 The shapes are traced from the architects' CAD plans by `tools/trace_cad/`. You can still
 edit one by hand: nudge a corner, redraw a room, add a shape for a room the trace does not

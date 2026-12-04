@@ -99,14 +99,14 @@ B1040H:
 
 B1307:
   name: Single-User Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Single\nUser"
   tags: [all gender]
 
 B1309:
   name: Gender Inclusive Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nInclusive"
   tags: [all gender]

@@ -38,7 +38,8 @@ import os
 import re
 import sys
 
-from shapely.geometry import MultiPolygon, Point, Polygon
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon
+from shapely.strtree import STRtree
 
 import colour
 from floors import FLOORS, category, display_name, wing
@@ -72,7 +73,39 @@ def load(workdir):
             if new:
                 r['name'] = r.get('name', '').replace(r['id'], new)
                 r['id'] = new
+        data[fid]['swings'] = swings_of(os.path.join(workdir, f"{cfg['pdf']}_walls.json"), cfg)
     return data
+
+
+SWING_MIN = 12.0  # pt; the same floor as the tracer's passage doors (chairs are drawn as smaller quarter circles)
+
+
+def swings_of(walls_path, cfg):
+    """Every door swing on the sheet, for directions: [hinge, strike, open end] in sheet points,
+    the strike being the arc end that lies on the walls. Unlike the tracer's `doors` (passage
+    doors only), these include each room's own door; the map works out which rooms a doorway
+    joins. A swing drawn twice (polyline and bézier) counts once. Empty without a walls file
+    (the raster tracer writes none)."""
+    if not os.path.exists(walls_path):
+        return []
+    from walls import scale_of
+    w = json.load(open(walls_path))
+    scale = scale_of(cfg)
+    segs = [LineString([(a, b), (c, e)]) for a, b, c, e in w['walls']]
+    tree = STRtree(segs)
+    wall_dist = lambda p: segs[tree.nearest(Point(p))].distance(Point(p))
+    best = {}
+    for cx, cy, r, p0, p1 in w['doors']:
+        k = (round(cx / scale), round(cy / scale))
+        if k not in best or r > best[k][2]:
+            best[k] = (cx, cy, r, p0, p1)
+    out = []
+    for cx, cy, r, p0, p1 in best.values():
+        if r < SWING_MIN * scale:
+            continue
+        strike, leaf = (p0, p1) if wall_dist(p0) <= wall_dist(p1) else (p1, p0)
+        out.append([[cx, cy], list(strike), list(leaf)])
+    return out
 
 
 def xy(poly):
@@ -471,6 +504,8 @@ def emit_floor(fid, d, x0, y0, out_dir, notes, overwrite_edited=False):
         'doors': [{'a': a, 'b': b, 'open': o, 'leaves': dr.get('leaves', 1), 'shown': bool(dr.get('show')), 'name': dr.get('name') or ''}
                   for dr in doors for a, b, o in [to_frame([dr['a'], dr['b'], dr['o']])]],
         'pois': pois,
+        # every door swing on the plan (hinge, strike, open end), rooms' own doors included: where directions pass through walls
+        'swings': [to_frame(sw) for sw in d.get('swings', [])],
         'desks': [to_frame(dsk) for dsk in d.get('desks', [])],
     }
     shown = os.path.relpath(mapdata.shapes_path(fid, out_dir))

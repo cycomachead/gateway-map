@@ -23,6 +23,14 @@ export function mountFloorSwitcher(root: HTMLElement, floors: Floor[], store: St
   });
 
   return {
+    /** Mark the floors the directions pass through (none: no route shown). */
+    markRoute(floorIds: Set<string>) {
+      for (const [id, b] of buttons) {
+        const label = floors.find((f) => f.id === id)!.label;
+        b.classList.toggle('is-on-route', floorIds.has(id));
+        b.title = floorIds.has(id) ? `Floor ${label} (on your route)` : `Floor ${label}`;
+      }
+    },
     /** Put keyboard focus on a floor's button (after a shortcut changed the floor). */
     focus(floorId: string) {
       buttons.get(floorId)?.focus();

@@ -125,14 +125,15 @@ def write_frame(x0, y0, width, height, data=DATA):
 
 def read_shapes(fid, data=DATA):
     """A floor's shapes: {'outline', 'islands', 'rooms': {key: {'polygon'[, 'holes', 'arrow']}},
-    'doors', 'pois', 'desks'} in frame coordinates, or None when the floor has no shapes file."""
+    'doors', 'pois', 'desks', 'swings'} in frame coordinates, or None when the floor has no shapes file."""
     path = shapes_path(fid, data)
     if not os.path.exists(path):
         return None
     raw = _plain(_load(path) or {})
     rooms = {k: ({'polygon': v} if isinstance(v, list) else v) for k, v in (raw.get('rooms') or {}).items()}
     return {'outline': raw.get('outline') or [], 'islands': raw.get('islands') or [], 'rooms': rooms,
-            'doors': raw.get('doors') or [], 'pois': raw.get('pois') or [], 'desks': raw.get('desks') or []}
+            'doors': raw.get('doors') or [], 'pois': raw.get('pois') or [], 'desks': raw.get('desks') or [],
+            'swings': raw.get('swings') or []}
 
 
 def read_room_info(fid, data=DATA):
@@ -308,6 +309,7 @@ SHAPE_SECTIONS = {  # section -> how one of its values is written
     'doors': lambda v: '[' + ', '.join(fmt_door(d) for d in v) + ']',
     'pois': lambda v: '[' + ', '.join(fmt_poi(p) for p in v) + ']',
     'desks': lambda v: '[' + ', '.join(fmt_poly(p) for p in v) + ']',
+    'swings': lambda v: '[' + ', '.join(fmt_poly(p) for p in v) + ']',
 }
 TRACE_NOTES = 'traced-shapes'
 
@@ -343,6 +345,8 @@ def shapes_text(fid, shapes, data=DATA):
         lines += ['pois:'] + [f'  - {fmt_poi(p)}' for p in shapes['pois']]
     if shapes.get('desks'):
         lines += ['desks:'] + [f'  - {fmt_poly(p)}' for p in shapes['desks']]
+    if shapes.get('swings'):
+        lines += ['swings:'] + [f'  - {fmt_poly(p)}' for p in shapes['swings']]
     return '\n'.join(lines) + '\n'
 
 

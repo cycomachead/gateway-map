@@ -23,6 +23,7 @@
   --c-open: #004aae; /* Blue Medium */
   --c-study: #b3e59a; /* Green Light */
   --c-amenity: #e7115e; /* Rose Medium */
+  --c-restroom: #c9739a; /* a quieter rose: restrooms are amenities too, but need not shout */
   --c-service: #808080; /* Gray Medium */
   --c-copy: #770747; /* Rose Dark */
   --c-circulation: #cbd5e1;
@@ -54,6 +55,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+/* The app fills the window and scrolls inside its own panes: the page itself never scrolls. */
+html, body { overflow: hidden; overflow: clip; }
 button { font: inherit; color: inherit; }
 
 .visually-hidden {
@@ -72,7 +75,8 @@ button { font: inherit; color: inherit; }
 }
 .topbar { grid-area: top; }
 .stage { grid-area: stage; }
-.panel { grid-area: panel; }
+.panel { grid-area: panel; position: relative; min-height: 0; }
+.stage { min-height: 0; }
 
 @media (max-width: 800px) {
   .app {
@@ -145,6 +149,7 @@ button { font: inherit; color: inherit; }
 .chip--open { --c: var(--c-open); }
 .chip--study { --c: var(--c-study); }
 .chip--amenity { --c: var(--c-amenity); }
+.chip--restroom { --c: var(--c-restroom); }
 .chip--service { --c: var(--c-service); }
 .chip--copy { --c: var(--c-copy); }
 
@@ -195,6 +200,7 @@ button { font: inherit; color: inherit; }
 .space--study .space__shape { fill-opacity: 0.55; }
 .space--suite .space__shape { fill-opacity: 0.12; stroke-dasharray: 8 5; }
 .space--amenity { --c: var(--c-amenity); }
+.space--restroom { --c: var(--c-restroom); }
 .space--service { --c: var(--c-service); }
 .space--copy { --c: var(--c-copy); }
 .space--circulation { --c: var(--c-circulation); }
@@ -302,6 +308,7 @@ button { font: inherit; color: inherit; }
 .swatch--open { --c: var(--c-open); }
 .swatch--study { --c: var(--c-study); }
 .swatch--amenity { --c: var(--c-amenity); }
+.swatch--restroom { --c: var(--c-restroom); }
 .swatch--service { --c: var(--c-service); }
 .swatch--copy { --c: var(--c-copy); }
 .muted { color: var(--text-muted); padding: 8px 10px; }
@@ -370,3 +377,232 @@ kbd {
 .map.is-picking { cursor: crosshair; }
 .mark__dot { fill: var(--gold); stroke: var(--text); stroke-width: 1.5; }
 .mark__n { font-size: 11px; font-weight: 700; fill: var(--text); pointer-events: none; }
+
+/* ---- Directions -------------------------------------------------------- */
+:root { --route: #004aae; --route-ink: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --route: #9fd1ff; --route-ink: #0f1116; }
+}
+.panel__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn--primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.btn--primary:hover { background: var(--accent); filter: brightness(1.25); }
+
+.route-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 10px; }
+.route-field { grid-column: 1; display: flex; align-items: center; gap: 8px; padding: 3px; border-radius: 11px; border: 2px solid transparent; }
+.route-field.is-active { border-color: var(--route); }
+.route-field__badge {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--route); color: var(--route-ink); font-size: 12px; font-weight: 700;
+}
+.route-field__box { position: relative; flex: 1; min-width: 0; }
+.route-swap { grid-column: 2; grid-row: 1 / span 2; border: 1px solid var(--border); min-width: 36px; padding: 0; }
+.route-hint { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+.route-option { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; cursor: pointer; }
+.route-summary { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); }
+.route-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 2px; counter-reset: step; }
+.route-step {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; line-height: 1.4;
+  padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; cursor: pointer;
+}
+.route-step:hover { background: var(--surface-2); }
+.route-step[aria-current='true'] { background: var(--surface-2); }
+.route-step__floor {
+  flex: none; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 6px; display: grid; place-items: center;
+  border: 1px solid var(--border); font-size: 12px; font-weight: 700;
+}
+.route-step[aria-current='true'] .route-step__floor { background: var(--route); border-color: var(--route); color: var(--route-ink); }
+.route-note, .route-none { margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--text-muted); }
+.route-none { color: var(--text); }
+
+.route { pointer-events: none; }
+.route__halo { fill: none; stroke: var(--floor-fill); stroke-width: 8px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+.route__line { fill: none; stroke: var(--route); stroke-width: 4px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.route__badge rect { fill: var(--route); stroke: var(--floor-fill); stroke-width: 2; }
+.route__badge text { fill: var(--route-ink); font-size: 12px; font-weight: 700; }
+.route__badge--hop rect { fill: var(--floor-fill); stroke: var(--route); }
+.route__badge--hop text { fill: var(--text); }
+.space.is-route-end .space__shape { fill-opacity: 0.6; stroke-width: 3.5; stroke: var(--route); }
+.floor-btn { position: relative; }
+.floor-btn.is-on-route::after {
+  content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--route); box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+/* ---- Markup ------------------------------------------------------------- */
+.route-nearest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13px; color: var(--text-muted); }
+.route-nearest .btn { color: var(--text); }
+.route-nearest .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.map.is-marking, .map.is-marking .space { cursor: crosshair; }
+.mk { cursor: pointer; }
+.mk circle { stroke-width: 1.5; }
+.mk text { font-size: 8px; font-weight: 700; pointer-events: none; fill: #fff; }
+.mk--swing circle { fill: #2563eb; stroke: #fff; }
+.mk--door circle { fill: #15803d; stroke: #fff; }
+.mk.is-card circle { fill: #c2410c; }
+.mk.is-removed circle { fill: #9ca3af; stroke-dasharray: 2 2; }
+.mk--guess { pointer-events: none; }
+.mk--guess circle { fill: none; stroke: #dc2626; stroke-width: 2.5; stroke-dasharray: 4 3; }
+.mk--entrance circle { fill: transparent; stroke: #15803d; stroke-width: 3; }
+.mk--entrance.is-main circle { fill: #15803d; }
+.mk--entrance text { font-size: 13px; }
+.mk--entrance:not(.is-main) text { fill: #15803d; }
+.mk--stop circle { fill: #7c3aed; stroke: #fff; }
+.mk--stop text { font-size: 12px; }
+.mk--pending circle { fill: #dc2626; stroke: #fff; }
+.mk--amenity circle { fill: var(--surface); stroke: #0369a1; stroke-width: 2; }
+.mk--trash circle { stroke: #15803d; }
+.mk--amenity text { font-size: 11px; fill: var(--text); }
+.mk.is-selected circle { stroke: var(--gold); stroke-width: 4; }
+.mk-line { stroke: #dc2626; stroke-width: 5; stroke-linecap: round; cursor: pointer; }
+.mk-line--measure { stroke: #7c3aed; stroke-width: 3; stroke-dasharray: 8 4; }
+.mk-line.is-selected { stroke: var(--gold); }
+.mk-label { font-size: 11px; font-weight: 700; fill: #7c3aed; paint-order: stroke; stroke: var(--floor-fill); stroke-width: 3px; pointer-events: none; }
+.space.is-marking-selected .space__shape { stroke: var(--gold); stroke-width: 4; fill-opacity: 0.55; }
+
+/* The Markup panel: while a tool is in hand it has the whole sidebar (and a wider one). */
+@media (min-width: 801px) { .app.is-marking { grid-template-columns: 1fr clamp(380px, 32vw, 480px); } }
+.app.is-marking-solo .panel { padding: 0; }
+.app.is-marking .panel { display: flex; flex-direction: column; min-height: 0; }
+.app.is-marking-solo #panel, .app.is-marking-solo #directions, .app.is-marking-solo #corrections { display: none; }
+.app.is-marking-solo .markup { flex: 1; min-height: 0; border-bottom: 0; }
+.app.is-marking:not(.is-marking-solo) .markup { flex: none; max-height: 45%; }
+.app.is-marking:not(.is-marking-solo) #panel { flex: 1; min-height: 0; overflow: auto; }
+.markup { display: flex; flex-direction: column; padding: 0; }
+.markup[hidden] { display: none; }
+.markup > .corrections__head { padding: 12px 16px 4px; }
+.markup__body { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 0 16px 16px; }
+.markup__group h3 { margin: 12px 0 4px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.markup__tools { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.markup__tool {
+  display: flex; align-items: center; gap: 8px; padding: 7px 9px; text-align: left; font-size: 13.5px; font-weight: 600; line-height: 1.2;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer;
+}
+.markup__tool:hover { border-color: var(--accent); }
+.markup__tool[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.markup__hint { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
+.markup__swatch {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; line-height: 1;
+  border: 2px solid transparent;
+}
+.markup__swatch--door { background: #15803d; border-color: #fff; box-shadow: 0 0 0 1px #15803d; transform: scale(0.7); }
+.markup__swatch--wall { height: 6px; border-radius: 3px; background: #dc2626; }
+.markup__swatch--entrance { border: 3px solid #15803d; }
+.markup__swatch--stop { background: #7c3aed; color: #fff; }
+.markup__swatch--measure { height: 0; border-radius: 0; border: 0; border-top: 3px dashed #7c3aed; }
+.markup__field { display: grid; gap: 4px; margin: 8px 0; font-size: 13px; color: var(--text-muted); }
+.markup__field--row { grid-template-columns: 1fr 120px; align-items: center; }
+.markup__field input:not([type='range']), .markup__field select {
+  padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+}
+.markup__flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.markup__flag { position: relative; cursor: pointer; }
+.markup__flag input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.markup__flag span { display: inline-block; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; }
+.markup__flag input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.markup__flag input:checked + span::before { content: '✓ '; }
+.markup__flag input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.markup__fact { margin: 6px 0; font-size: 13px; }
+.markup__empty { margin: 10px 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--border); font-size: 13px; color: var(--text-muted); }
+.markup__editor { margin: 10px 0 12px; padding: 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--accent); }
+.markup__editor .markup__field input, .markup__editor .markup__field select, .markup__editor .markup__flag span { background: var(--surface-2); }
+.markup__editor .markup__flag input:checked + span { background: var(--accent); }
+.markup__subtitle { margin: 0 0 6px; font-size: 16px; }
+.markup__subtitle small { font-weight: 400; color: var(--text-muted); }
+.markup__shape { margin: 10px 0; padding-top: 8px; border-top: 1px solid var(--border); }
+.markup__shape h4 { margin: 0; font-size: 13px; }
+.markup__section { margin: 6px 0; }
+.markup__section summary { cursor: pointer; font-size: 14px; font-weight: 600; padding: 4px 0; }
+.markup__list { list-style: none; margin: 4px 0; padding: 0; max-height: 220px; overflow: auto; }
+.markup__list .list-btn { padding: 5px 8px; font-size: 14px; }
+.markup__export { margin-top: 8px; }
+.markup__export textarea { width: 100%; }
+
+/* The architect's plan under the map. The map over it is drawn in its light colours whatever
+   the theme, on white, so the plan's black lines read as they do on paper. */
+.underlay { pointer-events: none; }
+.map.has-underlay {
+  background: #fff;
+  --floor-fill: #ffffff; --floor-stroke: #7c8494; --text: #16181d; --text-muted: #5f6672; --surface: #ffffff;
+  --street: #e2e5ea; --street-line: #ffffff; --c-circulation: #cbd5e1; --accent: #002676; --route: #004aae; --route-ink: #ffffff;
+}
+.map.has-underlay .space__shape { fill-opacity: 0.16; }
+.map.has-underlay .space--circulation .space__shape { fill-opacity: 0.08; }
+.map.has-underlay .space.is-marking-selected .space__shape { fill-opacity: 0.3; }
+
+/* Reshaping a room: its outline, a handle on each corner, a "+" on each edge. */
+.mk-outline { fill: none; stroke: var(--gold); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; pointer-events: none; }
+.mk-vertex { r: max(3.2px, calc(var(--px, 0) * 5px)); fill: #fff; stroke: #16181d; stroke-width: 1.2; cursor: move; }
+.mk-vertex:hover { fill: var(--gold); }
+.mk-vertex.is-picked { fill: #dc2626; stroke: #fff; }
+.mk-mid { cursor: copy; opacity: 0.75; }
+.mk-mid:hover { opacity: 1; }
+.mk-mid circle { r: max(3.2px, calc(var(--px, 0) * 5px)); fill: #16181d; stroke: #fff; stroke-width: 0.8; }
+.mk-mid path { stroke: #fff; stroke-width: 1; fill: none; pointer-events: none; }
+.mk-hidden { fill: #9ca3af; fill-opacity: 0.15; stroke: #6b7280; stroke-width: 2; stroke-dasharray: 5 4; cursor: pointer; }
+.mk-hidden.is-selected { stroke: var(--gold); stroke-width: 4; }
+
+.markup__undo { display: flex; gap: 6px; margin-left: auto; margin-right: 8px; }
+.markup__undo .btn { padding: 4px 10px; font-size: 13px; }
+.markup__undo .btn:disabled { opacity: 0.45; cursor: default; }
+.markup__keep { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 10px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+
+/* The menu a right click on the map opens while marking. */
+.ctx-menu {
+  position: fixed; z-index: 50; min-width: 220px; max-width: 320px; max-height: calc(100vh - 8px); overflow: auto; padding: 5px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+}
+.ctx-menu[hidden] { display: none; }
+.ctx-menu button {
+  display: block; width: 100%; padding: 6px 10px 6px 28px; position: relative; text-align: left; font-size: 14px;
+  border: 0; border-radius: 6px; background: transparent; cursor: pointer;
+}
+.ctx-menu button:hover:not(:disabled), .ctx-menu button:focus-visible { background: var(--accent-soft); outline: none; }
+.ctx-menu button:disabled { color: var(--text-muted); opacity: 0.6; cursor: default; }
+.ctx-menu button[aria-checked='true']::before { content: '✓'; position: absolute; left: 9px; font-weight: 700; }
+.ctx-menu__heading { padding: 6px 10px 3px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-muted); }
+.ctx-menu__rule { height: 1px; margin: 5px 4px; background: var(--border); }
+
+.markup__checklist { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; gap: 4px; }
+.markup__checklist li { display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.markup__checklist li[aria-current='true'] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.markup__tick { flex: none; width: 20px; text-align: center; font-weight: 700; color: var(--text-muted); }
+.markup__checklist li.is-done .markup__tick { color: #15803d; }
+.markup__check-text { flex: 1; font-size: 14px; }
+.markup__check-text small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--text-muted); }
+.markup__count { font-size: 12.5px; color: var(--text-muted); font-weight: 400; }
+.markup__checklist .btn { flex: none; padding: 4px 10px; font-size: 13px; }
+.markup__ask { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
+.markup__swatch--outline { font-size: 17px; }
+
+/* Drawing a new room: the corners clicked so far, and the line to the pointer. */
+.mk-draw { fill: var(--gold); fill-opacity: 0.12; stroke: var(--gold); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mk-rubber { stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mk-draw-pt { fill: #fff; stroke: #16181d; stroke-width: 1; pointer-events: none; }
+.mk-draw-first { fill: #15803d; stroke: #fff; stroke-width: 1.5; cursor: pointer; }
+.mk-edge { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: context-menu; }
+.mk-edge:hover { stroke: var(--gold); stroke-opacity: 0.35; }
+.mk-mid--curve circle { fill: #7c3aed; }
+.mk-mid--curve { cursor: move; opacity: 1; }
+.markup__swatch--room { width: 20px; height: 16px; border-radius: 3px; border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 25%, transparent); }
+.link-btn { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* The live region sits inside the window, so it never makes the page a pixel taller. */
+#announcer { top: 0; left: 0; }
+
+/* Corrections: a floating button at the lower left of the map. */
+.fab {
+  position: absolute; left: 14px; bottom: 14px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: #004aae; color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; box-shadow: var(--shadow);
+}
+.fab:hover { background: #002676; }
+.fab[aria-pressed='true'] { background: #002676; box-shadow: 0 0 0 3px var(--gold), var(--shadow); }
+.fab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.dialog__help { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--border); }
+
+/* On a small screen the floor buttons reach the bottom of the map: the button sits beside them. */
+@media (max-width: 800px), (max-height: 520px) {
+  .fab { left: 72px; bottom: 8px; width: 36px; height: 36px; padding: 0; }
+  /* just the pencil: the name stays for screen readers */
+  .fab__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

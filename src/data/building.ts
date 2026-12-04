@@ -26,6 +26,7 @@ export const building: Building = {
     islands: f.islands?.map(pts),
     desks: f.desks?.map(pts),
     doors: f.doors?.map((d) => ({ ...d, a: pt(d.a), b: pt(d.b), open: pt(d.open) })),
+    swings: f.swings?.map(([a, b, open]) => ({ a: pt(a), b: pt(b), open: pt(open), leaves: 1 as const })),
   })),
   spaces: data.spaces.map((s) => ({ ...s, polygon: pts(s.polygon), holes: s.holes?.map(pts), arrow: s.arrow && pts(s.arrow) })),
   pois: data.pois.map((p) => ({ ...p, at: pt(p.at) })),

@@ -249,12 +249,13 @@ interface FloorShapes {
   islands: XY[][];
   desks: XY[][];
   doors: DoorData[];
+  swings: [XY, XY, XY][];
   pois: Omit<PoiData, 'floorId'>[];
   rooms: Map<string, RoomShape>;
 }
 
 function readShapes(src: Source): FloorShapes | undefined {
-  const top = fields(src, src.doc.contents, 'the shapes file', ['outline', 'islands', 'rooms', 'doors', 'desks', 'pois'] as const);
+  const top = fields(src, src.doc.contents, 'the shapes file', ['outline', 'islands', 'rooms', 'doors', 'desks', 'pois', 'swings'] as const);
   if (!top) return undefined;
   const outline = top.outline ? points(src, top.outline.value, top.outline.at, 'the floor outline') : undefined;
   if (!top.outline) src.err(null, 'the floor has no outline');
@@ -308,8 +309,15 @@ function readShapes(src: Source): FloorShapes | undefined {
     if (id && name && kind && at) pois.push({ id, name, kind, at, ...(description ? { description } : {}) });
   }
 
+  // Every door swing the plans draw: hinge, strike, where the leaf stands open.
+  const swings: [XY, XY, XY][] = [];
+  for (const s of shapes(src, top.swings, 'door swing') ?? []) {
+    if (s.length === 3) swings.push([s[0], s[1], s[2]]);
+    else src.err(top.swings!.value, 'a door swing is three points: the hinge, the strike, and where the leaf stands open');
+  }
+
   if (!outline) return undefined;
-  return { outline, islands: shapes(src, top.islands, 'island') ?? [], desks: shapes(src, top.desks, 'desk') ?? [], doors, pois, rooms };
+  return { swings, outline, islands: shapes(src, top.islands, 'island') ?? [], desks: shapes(src, top.desks, 'desk') ?? [], doors, pois, rooms };
 }
 
 /** An id: text or a number, kept as written. */
@@ -548,6 +556,7 @@ export function compileBuilding(sources: Sources): Compiled {
         ...(shapes.islands.length ? { islands: shapes.islands } : {}),
         ...(shapes.desks.length ? { desks: shapes.desks } : {}),
         ...(shapes.doors.length ? { doors: shapes.doors } : {}),
+        ...(shapes.swings.length ? { swings: shapes.swings } : {}),
       });
       pois.push(...shapes.pois.map((p) => ({ ...p, id: `${floor.id}-${p.id}`, floorId: floor.id })));
     }

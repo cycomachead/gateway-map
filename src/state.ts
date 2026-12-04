@@ -1,5 +1,15 @@
 import type { Space, SpaceCategory } from './data/types';
 
+/** Directions being shown: the ids of the two places (see `wayfinding/places.ts`) and how to travel. */
+export interface RouteRequest {
+  from: string;
+  to: string;
+  /** Elevators only: no stairs. */
+  stepFree: boolean;
+  /** The visitor has a key card (the fare gates open for them). */
+  card: boolean;
+}
+
 export interface AppState {
   floorId: string;
   selectedSpaceId: string | null;
@@ -9,6 +19,8 @@ export interface AppState {
   categories: Set<SpaceCategory>;
   /** The side panel lists the rooms of every floor, not just the current one. */
   allFloors: boolean;
+  /** Set while directions are shown; the side panel then holds them instead of the room list. */
+  route: RouteRequest | null;
 }
 
 /** Category filters never hide circulation: corridors and stairs stay as landmarks. */

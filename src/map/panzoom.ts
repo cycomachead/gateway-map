@@ -29,6 +29,9 @@ export function attachPanZoom(svg: SVGSVGElement): PanZoom {
 
   const apply = () => {
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.width} ${view.height}`);
+    // map units per screen pixel, for handles that must stay big enough to grab when zoomed out
+    const r = svg.getBoundingClientRect();
+    if (r.width && r.height) svg.style.setProperty('--px', String(Math.max(view.width / r.width, view.height / r.height)));
   };
 
   /** Convert a client-space point into viewBox units. */
