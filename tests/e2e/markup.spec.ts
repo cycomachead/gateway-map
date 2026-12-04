@@ -300,7 +300,7 @@ test('the page itself never scrolls, however long the panel gets', async ({ page
   expect(await page.evaluate(() => [window.scrollY, document.querySelector('.app')!.getBoundingClientRect().top])).toEqual([0, 0]);
 });
 
-test('markup and corrections can be sent as a GitHub issue', async ({ page }) => {
+test('markup and corrections can be sent as a GitHub issue or an email', async ({ page }) => {
   // the link is caught, not followed: tests stay off the network
   await page.addInitScript(() => {
     (window as unknown as { opened: string[] }).opened = [];
@@ -324,6 +324,19 @@ test('markup and corrections can be sent as a GitHub issue', async ({ page }) =>
   url = await opened();
   expect(url.searchParams.get('template')).toBe('map-correction.md');
   expect(url.searchParams.get('body')).toContain('This is the board room');
+
+  // or as an email, the text between two rules
+  await page.locator('#corrections').getByRole('button', { name: 'Send as email' }).click();
+  url = await opened();
+  expect(url.protocol).toBe('mailto:');
+  expect(url.pathname).toBe('ball@berkeley.edu');
+  expect(url.searchParams.get('subject')).toBe('[Gateway Map] Corrections');
+  expect(url.searchParams.get('body')).toMatch(/^Here are corrections from the website\.\r\n\r\n\(please do not edit below this line\)\r\n----\r\n\r\n[^]*This is the board room[^]*\r\n\r\n----\r\n$/);
+  await page.getByRole('button', { name: 'Open the markup tools' }).click();
+  await page.getByRole('button', { name: 'Send as email' }).click();
+  url = await opened();
+  expect(url.protocol).toBe('mailto:');
+  expect(url.searchParams.get('body')).toMatch(/----\r\n\r\n(\{"marks":\[[^]*\]\}|.*copied to your clipboard.*)\r\n\r\n----/);
 });
 
 test('the markup panel has no accessibility violations', async ({ page }) => {

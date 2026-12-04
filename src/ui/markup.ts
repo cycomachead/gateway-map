@@ -11,7 +11,7 @@ import { entrances } from '../wayfinding/places';
 import { connectors, gridFor } from '../wayfinding/route';
 import { announce } from './announce';
 import { esc } from './html';
-import { openIssue } from './issue';
+import { openEmail, openIssue } from './issue';
 
 type Tool = 'browse' | 'edit' | 'outline' | 'room' | 'door' | 'wall' | 'water' | 'trash' | 'entrance' | 'stop' | 'measure';
 
@@ -421,6 +421,7 @@ export function mountMarkup(root: HTMLElement, opts: MarkupOptions) {
         <p class="corrections__hint">${total ? `In all: ${esc(total)}.` : 'Nothing marked yet.'}${markup.edited() ? ' <strong>You have changes that are not published.</strong>' : ''}</p>
         <div class="corrections__tools">
           <button type="button" class="btn btn--primary" data-issue>Send as a GitHub issue</button>
+          <button type="button" class="btn" data-email>Send as email</button>
           <button type="button" class="btn" data-export aria-expanded="${exportOpen}">Export / import</button>
           <button type="button" class="btn" data-reset ${markup.edited() ? '' : 'disabled'}>Discard my changes</button>
         </div>
@@ -1061,6 +1062,11 @@ export function mountMarkup(root: HTMLElement, opts: MarkupOptions) {
         body: `Marked in the Markup panel. Apply with \`npm run markup -- <this JSON in a file>\`.\n\n\`\`\`json\n${JSON.stringify({ marks: markup.all() })}\n\`\`\`\n`,
       });
       announce(copied ? 'The markup is on your clipboard: paste it into the issue' : 'Opening a GitHub issue with the markup');
+      return;
+    }
+    if (t.closest('[data-email]')) {
+      const copied = openEmail(JSON.stringify({ marks: markup.all() }));
+      announce(copied ? 'The markup is on your clipboard: paste it into the email' : 'Opening an email with the markup');
       return;
     }
     if (t.closest('[data-export]')) {

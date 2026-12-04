@@ -129,7 +129,8 @@ Everything marked takes effect on the map and in directions at once, in that bro
 - **Try the map** pauses marking, to open rooms and get directions against what is marked.
 - **Send as a GitHub issue** opens a new issue with the markup in it (the *Map markup*
   template in `.github/ISSUE_TEMPLATE/`); markup too long for a link is copied to the
-  clipboard to paste. **Export / import** gives the same JSON. The working copy lives in the
+  clipboard to paste. **Send as email** opens a prefilled email with the same JSON
+  (the address and subject are in `src/ui/issue.ts`). **Export / import** gives the same JSON. The working copy lives in the
   browser's local storage.
 - **Publishing it**: `npm run markup -- exported.json` (`tools/markup/apply.py`, needs
   `ruamel.yaml`) applies an export to the repository. Corrections to the map itself (a room's
@@ -162,6 +163,7 @@ where something is; write what should change and, when a name is involved, whose
 puts the list on the clipboard (and in a text box) as one line per note, with the floor, the
 room id or the map coordinates, ready for an issue or an LLM. **Send as a GitHub issue** opens
 a new issue with that list in it (the *Map correction* template in `.github/ISSUE_TEMPLATE/`).
+**Send as email** opens a prefilled email with the list instead.
 The list lives in the browser's local storage until it is cleared.
 
 ## Help and About

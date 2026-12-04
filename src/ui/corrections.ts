@@ -2,7 +2,7 @@ import type { Building } from '../data/types';
 import type { Store } from '../state';
 import { spaceIdFromEvent } from '../map/render';
 import { announce } from './announce';
-import { openIssue } from './issue';
+import { openEmail, openIssue } from './issue';
 
 /** One note for the people maintaining the map: a room or a point on a floor, and what should change. */
 export interface Correction {
@@ -120,6 +120,7 @@ export function mountCorrections(
       <ol class="corrections__list">${items || '<li class="corrections__empty">Nothing yet.</li>'}</ol>
       <div class="corrections__tools">
         <button type="button" class="btn btn--primary" data-issue ${entries.length ? '' : 'disabled'}>Send as a GitHub issue</button>
+        <button type="button" class="btn" data-email ${entries.length ? '' : 'disabled'}>Send as email</button>
         <button type="button" class="btn" data-copy ${entries.length ? '' : 'disabled'}>Copy all</button>
         <button type="button" class="btn" data-clear ${entries.length ? '' : 'disabled'}>Clear</button>
       </div>
@@ -152,6 +153,11 @@ export function mountCorrections(
     if (t.closest('[data-issue]')) {
       const copied = openIssue({ template: 'map-correction.md', title: `Map corrections (${entries.length})`, body: asText() });
       announce(copied ? 'The corrections are on your clipboard: paste them into the issue' : 'Opening a GitHub issue with the corrections');
+      return;
+    }
+    if (t.closest('[data-email]')) {
+      const copied = openEmail(asText());
+      announce(copied ? 'The corrections are on your clipboard: paste them into the email' : 'Opening an email with the corrections');
       return;
     }
     if (t.closest('[data-clear]')) {
