@@ -67,6 +67,11 @@ def load(workdir):
             print('missing', path)
             continue
         data[fid] = json.load(open(path))
+        for r in data[fid].get('rooms', []):  # rooms renumbered since the plans were drawn
+            new = cfg['renumber'].get(r.get('id'))
+            if new:
+                r['name'] = r.get('name', '').replace(r['id'], new)
+                r['id'] = new
     return data
 
 

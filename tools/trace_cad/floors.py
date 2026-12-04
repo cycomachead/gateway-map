@@ -25,6 +25,8 @@ All coordinates are PDF points of that floor's sheet.
 `terrace`    seed points on a roof terrace's pavers or walkways: the deck becomes one open area.
 `exits`      detect exterior doors (door arcs on the outline) and emit them as entrance POIs.
 `blank`      points inside unlabelled regions that are left off the map (closets between rooms).
+`renumber`   label id on the plan -> the room's number now, for rooms renumbered since the
+             plans were drawn (the room is traced under its new number).
 
 This file says how to *trace* the plans. What a room is called, its type and its icon are in
 data/rooms/floor-*.yaml: the names and tags given here only fill in the entry of a room the
@@ -306,6 +308,7 @@ FLOORS = {
               atrium=(1460, 1260, 252, 152, -14),
               atrium_stairs=[dict(side='west', goes='up', to=3, top='south')]),
     '3': dict(pdf='3', label='3', level=3, named=CORES + NE_RESTROOMS + [COPY_ROOM('3')], manual=[EAST_STAIR] + SW_CORE_RESTROOMS + [WEST_STAIR_UPPER],
+              renumber={'3334': '3325', '3336': '3327'},  # focus rooms renumbered after the plans
               box={'3131', '3184', '3192', '3322', '3406'}, asis={'3190'}, desk_box={'3340', '3360', '3160'},
               quad={'3130', '3161', '3219', '3350', '3355', '3375', '3431', '3447'},
               # the labs 3184/3192 are split by benches drawn as walls; 3310 opens onto 3340
@@ -387,6 +390,7 @@ for f in FLOORS.values():
     f.setdefault('atrium_stairs', [])
     f.setdefault('stair_frame', None)
     f.setdefault('blank', [])
+    f.setdefault('renumber', {})
 
 
 # ---------------------------------------------------------------------------

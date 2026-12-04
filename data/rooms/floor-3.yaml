@@ -31,7 +31,7 @@
   type: office
   department: STAT
   occupants:
-    - Aditya Guntuboyina
+    - Ryan Tibshirani
   tags: [faculty]
 
 3112:
@@ -47,7 +47,7 @@
   type: office
   department: STAT
   occupants:
-    - Ryan Tibshirani
+    - Aditya Guntuboyina
   tags: [faculty]
 
 3114:
@@ -118,9 +118,13 @@
   tags: [faculty]
 
 3126:
-  name: Office
+  name: Neyman Scholars Office
   type: office
   department: STAT
+  occupants:
+    - Hugo Chardon
+    - Arash Jamishipedy
+  tags: [Neyman Scholars]
 
 3128:
   name: Office
@@ -136,7 +140,7 @@
   caption: true
 
 3131:
-  name: General Lab
+  name: Neyman Research Lab
   type: lab
   caption: true
   department: STAT
@@ -323,9 +327,10 @@
   department: CPH
 
 3185:
-  name: Office
+  name: Emeriti Faculty Office
   type: office
   department: STAT
+  tags: [emeriti, emeritus, faculty]
 
 3187:
   name: Office
@@ -523,6 +528,14 @@
   occupants:
     - David Apilado
 
+3325:
+  name: Focus Room
+  type: focus
+
+3327:
+  name: Focus Room
+  type: focus
+
 3329:
   name: Office
   type: office
@@ -558,19 +571,11 @@
     - Amanda Coston
   tags: [faculty]
 
-3334:
-  name: Focus Room
-  type: focus
-
 3335:
   name: Office
   type: office
   department: STAT
   tags: [faculty]
-
-3336:
-  name: Focus Room
-  type: focus
 
 3337:
   name: Office
@@ -627,10 +632,10 @@
     - Tanisha Robinson
 
 3345:
-  name: Office
+  name: Statistics Chair's Office
   type: office
   department: STAT
-  tags: [faculty]
+  tags: [chair, faculty]
 
 3346:
   name: Office
@@ -704,6 +709,8 @@
   name: Office
   type: office
   department: STAT
+  occupants:
+    - Jingfeng Wu
   tags: [faculty]
 
 3370:
