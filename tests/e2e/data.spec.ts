@@ -109,7 +109,7 @@ const problemsOf = (rooms4: string, shapes4?: string) => formatProblems(compileB
 
 test('a room type that is not known is reported with its line and a suggestion', () => {
   const out = problemsOf(GOOD.replace('type: office', 'type: ofice'));
-  expect(out).toBe('data/rooms/floor-4.yaml:4  room 4111: type "ofice" is not known (did you mean "office"?). Use one of: classroom, lab, office, meeting, focus, open, study, amenity, service, copy, circulation');
+  expect(out).toBe('data/rooms/floor-4.yaml:4  room 4111: type "ofice" is not known (did you mean "office"?). Use one of: classroom, lab, office, meeting, focus, open, study, amenity, restroom, service, copy, circulation');
 });
 
 test('a room must have a type', () => {

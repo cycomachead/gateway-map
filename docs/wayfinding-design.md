@@ -1,7 +1,13 @@
 # Wayfinding: directions from one room to another
 
-*Draft for discussion. Nothing here is built yet; the questions at the end need answers
-before the data work starts.*
+*Draft for discussion. A first version is built (see "Directions" in the README): routes
+between any two rooms or entrances across floors, with a step-free option, on a walkable grid
+rather than the visibility graph proposed below, and with every door swing exported from the
+tracer. Not built: door and connector features, card access, named entrances, turn-by-turn
+text. The questions at the end still need answers; the **Markup** panel (see the README) is where
+they are answered, by marking doors, walls, entrances and room facts on the map.
+Known so far: the Floor 1 atrium is a hole open to the Lower Level, the fare gates are the only
+key-card access, and crossing the Floor 1 breezeway between the blocks means two sets of doors.*
 
 ## What we want
 

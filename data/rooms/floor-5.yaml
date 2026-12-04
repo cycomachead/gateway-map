@@ -246,13 +246,13 @@ sw-stair:
 
 men-restroom:
   name: Men's Restroom
-  type: service
+  type: restroom
   icon: man
   label: "Men's\nRestroom"
 
 women-restroom:
   name: Women's Restroom
-  type: service
+  type: restroom
   icon: woman
   label: "Women's\nRestroom"
 
@@ -275,14 +275,14 @@ west-stair:
 
 single-restroom-1:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   tags: [all gender]
 
 single-restroom-2:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   tags: [all gender]

@@ -339,10 +339,8 @@ piazza-1:
   tags: [open plan]
 
 piazza-2:
-  name: Open Study Space
-  type: study
-  label: Open Study
-  tags: [open plan]
+  name: Front Desk
+  type: amenity
 
 piazza-3:
   name: Open Study Space
@@ -397,18 +395,17 @@ ne-stair:
 atrium:
   name: Atrium
   type: circulation
-  icon: stairs
   tags: [stairs, open to below]
 
 sw-restroom:
   name: Women's Restroom
-  type: service
+  type: restroom
   icon: woman
   wing: Southwest
 
 sw-restroom-2:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   wing: Southwest
@@ -416,7 +413,7 @@ sw-restroom-2:
 
 ne-restroom:
   name: Men's Restroom
-  type: service
+  type: restroom
   icon: man
   wing: Northeast
 
@@ -469,19 +466,19 @@ ne-stair-east:
 
 sw-block-womens:
   name: Women's Restroom
-  type: service
+  type: restroom
   icon: woman
 
 sw-block-neutral:
   name: Gender Neutral Restroom
-  type: service
+  type: restroom
   icon: all-gender
   label: "Gender\nNeutral"
   tags: [all gender]
 
 sw-block-mens:
   name: Men's Restroom
-  type: service
+  type: restroom
   icon: man
 
 # ---- Rooms the plans leave without a number or a name ----
@@ -500,6 +497,7 @@ room-5:
   type: service
 
 room-6:
+  name: Main Entrance
   type: service
 
 room-7:
@@ -524,15 +522,24 @@ room-13:
   type: service
 
 room-14:
-  type: service
+  name: Gender Neutral Restroom
+  type: restroom
+  icon: all-gender
+  label: "Gender\nNeutral"
+  wing: Northeast
+
+main-stair:
+  name: Main Stair
+  type: circulation
+  icon: stairs
+  label: Stair
+  tags: [stairs]
+  description: Down to the Lower Level.
 
 room-15:
   type: service
 
 room-16:
-  type: service
-
-room-17:
   type: service
 
 room-18:

@@ -64,7 +64,8 @@
    "sw-elevator-1": "b763700dfdd3",
    "sw-elevator-2": "965e6120e706",
    "sw-elevator-3": "eb14432865f1"
-  }
+  },
+  "swings": "db043d987d00"
  },
  "1": {
   "desks": "7a39976fe2c8",
@@ -169,7 +170,8 @@
    "sw-restroom": "6682699cf4e3",
    "sw-restroom-2": "472240e449ae",
    "sw-stair": "42f75044db4e"
-  }
+  },
+  "swings": "1ce77994b63a"
  },
  "2": {
   "desks": "c428a67acca9",
@@ -347,7 +349,8 @@
    "sw-restroom-2": "0fa6800611c5",
    "sw-stair": "240e42da3272",
    "west-stair": "48214cf7e1ac"
-  }
+  },
+  "swings": "233e2104e6cf"
  },
  "3": {
   "desks": "cbcfe86ee3c0",
@@ -526,7 +529,8 @@
    "sw-restroom-2": "0fa6800611c5",
    "sw-stair": "e570f1c82874",
    "west-stair": "e8b7613d0987"
-  }
+  },
+  "swings": "f002fc0b6b11"
  },
  "4": {
   "desks": "5b13bc012951",
@@ -707,7 +711,8 @@
    "sw-restroom-2": "0fa6800611c5",
    "sw-stair": "3ffdd93f14a1",
    "west-stair": "13bfe90e98fa"
-  }
+  },
+  "swings": "ca9d926811ac"
  },
  "5": {
   "desks": "1284eeac7ffa",
@@ -787,6 +792,7 @@
    "terrace": "a0847b5e26c2",
    "west-stair": "5707e55c2881",
    "women-restroom": "75b5382a4b9b"
-  }
+  },
+  "swings": "6bcb716f3e26"
  }
 }

@@ -48,15 +48,18 @@ export interface SearchBoxOptions {
   spaces: Space[];
   floorLabel: (floorId: string) => string;
   onPick: (space: Space) => void;
+  /** The field's accessible name and placeholder (the header search's, by default). */
+  label?: string;
+  placeholder?: string;
 }
 
 export function mountSearchBox(root: HTMLElement, opts: SearchBoxOptions) {
   root.innerHTML = `
     <label class="search">
-      <span class="visually-hidden">Search spaces</span>
-      <input type="search" class="search__input" placeholder="Search rooms, people, labs, tags…" autocomplete="off" />
+      <span class="visually-hidden">${esc(opts.label ?? 'Search spaces')}</span>
+      <input type="search" class="search__input" placeholder="${esc(opts.placeholder ?? 'Search rooms, people, labs, tags…')}" autocomplete="off" />
     </label>
-    <ul class="search__results" role="listbox" aria-label="Search results" hidden></ul>
+    <ul class="search__results" role="listbox" aria-label="${esc(opts.label ? `${opts.label}: matches` : 'Search results')}" hidden></ul>
   `;
   const input = root.querySelector<HTMLInputElement>('.search__input')!;
   const list = root.querySelector<HTMLUListElement>('.search__results')!;
@@ -117,4 +120,5 @@ export function mountSearchBox(root: HTMLElement, opts: SearchBoxOptions) {
     hits = [];
     render();
   });
+  return { input };
 }

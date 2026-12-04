@@ -2,6 +2,7 @@ import type { Building } from '../data/types';
 import type { Store } from '../state';
 import { spaceIdFromEvent } from '../map/render';
 import { announce } from './announce';
+import { openIssue } from './issue';
 
 /** One note for the people maintaining the map: a room or a point on a floor, and what should change. */
 export interface Correction {
@@ -45,7 +46,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
  */
 export function mountCorrections(
   root: HTMLElement,
-  opts: { button: HTMLButtonElement; store: Store; building: Building; svg: SVGSVGElement; floorLabel: (id: string) => string },
+  opts: { button: HTMLButtonElement; store: Store; building: Building; svg: SVGSVGElement; floorLabel: (id: string) => string; onMarkup?: () => void },
 ) {
   const { button, store, building, svg, floorLabel } = opts;
   let entries = load();
@@ -118,10 +119,12 @@ export function mountCorrections(
       }</p>
       <ol class="corrections__list">${items || '<li class="corrections__empty">Nothing yet.</li>'}</ol>
       <div class="corrections__tools">
+        <button type="button" class="btn btn--primary" data-issue ${entries.length ? '' : 'disabled'}>Send as a GitHub issue</button>
         <button type="button" class="btn" data-copy ${entries.length ? '' : 'disabled'}>Copy all</button>
         <button type="button" class="btn" data-clear ${entries.length ? '' : 'disabled'}>Clear</button>
       </div>
-      <textarea class="corrections__out" readonly rows="4" aria-label="Corrections as text" hidden></textarea>`;
+      <textarea class="corrections__out" readonly rows="4" aria-label="Corrections as text" hidden></textarea>
+      ${opts.onMarkup ? '<p class="corrections__hint corrections__more">Know the building well? <button type="button" class="link-btn" data-markup>Open the markup tools</button> to fix the map itself: rooms, doors, entrances and what directions need.</p>' : ''}`;
     if (focusId) {
       root.querySelector<HTMLTextAreaElement>(`[data-id="${CSS.escape(focusId)}"] textarea`)?.focus();
       focusId = null;
@@ -133,12 +136,22 @@ export function mountCorrections(
     const modeBtn = t.closest<HTMLButtonElement>('[data-mode]');
     if (modeBtn) return setMode(modeBtn.dataset.mode as Mode);
     if (t.closest('[data-close]')) return toggle(false);
+    if (t.closest('[data-markup]')) {
+      toggle(false);
+      opts.onMarkup?.();
+      return;
+    }
     if (t.closest('[data-remove]')) {
       const id = t.closest<HTMLElement>('[data-id]')!.dataset.id!;
       entries = entries.filter((c) => c.id !== id);
       save(entries);
       render();
       drawMarks();
+      return;
+    }
+    if (t.closest('[data-issue]')) {
+      const copied = openIssue({ template: 'map-correction.md', title: `Map corrections (${entries.length})`, body: asText() });
+      announce(copied ? 'The corrections are on your clipboard: paste them into the issue' : 'Opening a GitHub issue with the corrections');
       return;
     }
     if (t.closest('[data-clear]')) {

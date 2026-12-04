@@ -162,7 +162,8 @@ test('the piazzas are smooth shapes traced from the website plans, clear of ever
     await expect(page.locator('#map [data-floor-id]')).toHaveAttribute('data-floor-id', label);
     for (const id of ids) {
       const space = page.locator(`#map [data-space-id="${label}-${id}"]`);
-      await expect(space).toHaveClass(/space--study/);
+      // the one by the main doors is the front desk
+      await expect(space).toHaveClass(`${label}-${id}` === '1-piazza-2' ? /space--amenity/ : /space--study/);
       const d = (await space.locator('.space__shape').getAttribute('d')) ?? '';
       // a few sweeping arcs, not a zigzag traced around the furniture, and no holes for chairs
       expect(d.match(/A/g)?.length ?? 0, `${label}-${id} arcs`).toBeGreaterThanOrEqual(3);

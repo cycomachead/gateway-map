@@ -17,9 +17,7 @@
         <div id="search" class="topbar__search"></div>
         <div id="filters" class="chips"></div>
         <div class="topbar__actions">
-          <button type="button" id="shortcuts-btn" class="ctl ctl--round" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
-          <button type="button" id="corrections-btn" class="text-btn" aria-pressed="false">Corrections</button>
-          <button type="button" id="info-btn" class="text-btn">Info</button>
+          <button type="button" id="shortcuts-btn" class="text-btn" aria-label="Help and keyboard shortcuts" title="Help and keyboard shortcuts (?)"><span aria-hidden="true">?</span> Help</button>
           <button type="button" id="about-btn" class="text-btn">About</button>
         </div>
       </header>
@@ -34,33 +32,31 @@
           <button type="button" id="zoom-fit" class="ctl" aria-label="Fit floor to view">⤢</button>
         </div>
 
+        <button type="button" id="corrections-btn" class="fab" aria-pressed="false"><span aria-hidden="true">✎</span> <span class="fab__text">Corrections</span></button>
+
         <div id="tooltip" class="tooltip" role="status" hidden></div>
       </main>
 
       <aside class="panel">
         <div id="corrections" class="corrections" hidden></div>
+        <div id="markup" class="corrections markup" hidden></div>
+        <div id="directions" class="directions" hidden></div>
         <div id="panel" aria-live="polite"></div>
       </aside>
     </div>
 
     <dialog id="shortcuts" class="dialog" aria-labelledby="shortcuts-title"></dialog>
 
-    <dialog id="info" class="dialog" aria-labelledby="info-title">
-      <h2 id="info-title" class="dialog__title">Info</h2>
-      <div id="info-body" class="dialog__body"></div>
-      <div class="dialog__actions">
-        <button type="button" class="btn" data-close>Close</button>
-      </div>
-    </dialog>
-
     <dialog id="about" class="dialog" aria-labelledby="about-title">
       <h2 id="about-title" class="dialog__title">About Gateway Map</h2>
       <p>
         An interactive map of the
         <a href="https://cdss.berkeley.edu/gateway">Barbara and Gerson Bakar Gateway</a> building at
-        UC Berkeley, home of <a href="https://cdss.berkeley.edu">CDSS</a>. Click the ‘Info’ button
-        for more about the features of this site.
+        UC Berkeley, home of <a href="https://cdss.berkeley.edu">CDSS</a>. Press <strong>Help</strong>
+        for how to use the map.
       </p>
+      <!-- INFO.md, rendered at build time: what is worth knowing about the building. -->
+      <div id="about-info" class="dialog__body"></div>
       <p>
         This site is tested against WCAG 2.2 AA standards. If you have a challenge accessing this
         site, please write to <a href="mailto:ball@berkeley.edu">ball@berkeley.edu</a>.
@@ -75,8 +71,7 @@
         <a href="https://github.com/cycomachead/gateway-map">Open an issue or a pull request on GitHub</a>.
       </p>
       <div class="dialog__actions">
-        <button type="button" class="btn" id="about-info">Info</button>
-        <button type="button" class="btn" id="about-shortcuts">Keyboard shortcuts</button>
+        <button type="button" class="btn" id="about-shortcuts">Help and keyboard shortcuts</button>
         <button type="button" class="btn" data-close>Close</button>
       </div>
     </dialog>

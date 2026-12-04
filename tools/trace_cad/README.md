@@ -117,7 +117,9 @@ gets a marker and the name), and `areas` are polygons for rooms the walls do not
 porches, phone booths), for rooms the walls trace badly (drawn as given, arcs included) and,
 keyed by the ids `floors.py` names them, for cores the hatching hides (a restroom with its
 stalls). A `terrace` area only bounds the roof deck, which is traced from its paver cells.
-`doors` lists the doors to show (`[x, y, name]`, the detected swing nearest the point; a fourth
+Besides these, `emit_ts.py` writes `swings`: every door swing in `<pdf>_walls.json` (hinge, strike,
+open end), rooms' own doors included, which the map's directions use as the doorways through
+walls. `doors` lists the doors to show (`[x, y, name]`, the detected swing nearest the point; a fourth
 value, a room's id, puts the marker on that room's edge). `guides` gives a room three points
 along its curved wall, and the room is clipped to the circle through them. `bootstrap_patches.py <workdir> <floor> --write [--emitted <dir>]`
 seeds them from the committed shapes: areas for the open-plan rooms, booths and `quad`

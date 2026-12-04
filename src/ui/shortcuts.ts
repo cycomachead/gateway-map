@@ -146,7 +146,8 @@ const keysHtml = (b: Binding) => {
 };
 
 /** Fill the "Keyboard shortcuts" dialog and wire its preference; call once at start-up. */
-export function mountShortcutsDialog(dialog: HTMLDialogElement) {
+/** `help`: how to use the map (HELP.md, rendered), shown under the shortcuts. */
+export function mountShortcutsDialog(dialog: HTMLDialogElement, help = '') {
   const render = () => {
     dialog.innerHTML = `
       <h2 id="shortcuts-title" class="dialog__title">Keyboard shortcuts</h2>
@@ -167,6 +168,7 @@ export function mountShortcutsDialog(dialog: HTMLDialogElement) {
           page: B alone then does nothing, and Shift + B goes to the Lower Level. Saved in this browser.
         </p>
       </div>
+      ${help ? `<div class="dialog__body dialog__help">${help}</div>` : ''}
       <div class="dialog__actions">
         <button type="button" class="btn" data-close>Close</button>
       </div>

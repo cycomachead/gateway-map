@@ -87,18 +87,18 @@ ATRIUM = (1480, 1230, 'atrium', 'circulation', 'Atrium', 'Atrium', ['atrium', 's
 MENS = ("Men's Restroom", "Men's Restroom", ['restroom', 'men'])
 WOMENS = ("Women's Restroom", "Women's Restroom", ['restroom', 'women'])
 NEUTRAL = ('Gender Neutral Restroom', 'Gender\nNeutral', ['restroom', 'all gender', 'gender neutral'])
-NE_RESTROOMS = [(1375, 850, 'ne-restroom', 'service', *MENS),
-                ([(1250, 880), (1240, 870), (1262, 892), (1278, 870)], None, 'ne-restroom-2', 'service', *NEUTRAL)]
-SW_RESTROOMS = [(1600, 1610, 'sw-restroom', 'service', *WOMENS),
-                (1670, 1515, 'sw-restroom-2', 'service', *NEUTRAL)]
+NE_RESTROOMS = [(1375, 850, 'ne-restroom', 'restroom', *MENS),
+                ([(1250, 880), (1240, 870), (1262, 892), (1278, 870)], None, 'ne-restroom-2', 'restroom', *NEUTRAL)]
+SW_RESTROOMS = [(1600, 1610, 'sw-restroom', 'restroom', *WOMENS),
+                (1670, 1515, 'sw-restroom-2', 'restroom', *NEUTRAL)]
 # The Southwest core is the same on floors 2–4, but its restrooms trace differently on each
 # (the stall row of the women's room is a region of its own, the vestibule beside it joins
 # the room on floor 3, the single-user room takes the closet above it on floor 4), so both
 # are drawn once from the walls (a 162 × 100 pt rectangle with its stalls, and the 38 × 52
 # single-user room above it, in the wing's 7° frame) and used on all three floors.
 SW_CORE_RESTROOMS = [
-    ('sw-restroom', 'service', *WOMENS, [[1532.0, 1558.0], [1544.3, 1656.7], [1705.1, 1636.7], [1692.8, 1538.0]]),
-    ('sw-restroom-2', 'service', *NEUTRAL, [[1649.0, 1492.0], [1655.4, 1543.6], [1693.1, 1538.9], [1686.7, 1487.3]]),
+    ('sw-restroom', 'restroom', *WOMENS, [[1532.0, 1558.0], [1544.3, 1656.7], [1705.1, 1636.7], [1692.8, 1538.0]]),
+    ('sw-restroom-2', 'restroom', *NEUTRAL, [[1649.0, 1492.0], [1655.4, 1543.6], [1693.1, 1538.9], [1686.7, 1487.3]]),
 ]
 CORES = NE_ELEVATORS + SW_ELEVATORS + [NE_STAIR, SW_STAIR, ATRIUM]
 # the copy room beside the consultation rooms X403/X405 carries no number on the plans
@@ -108,13 +108,13 @@ LL_CORES = (_EL('ne', 'Northeast', [(2406.6, 856.1), (2488.8, 848.9), (2570.9, 8
             + [(2295, 875, 'ne-stair', 'circulation', 'Northeast Stair', 'Stair', ['stairs']),
                # the gender inclusive restroom B1309 (its label sits in the upper half, the
                # lower row of stalls traces as a separate region) and the single-user B1307
-               ([(2749, 1720), (2690, 1935)], None, 'B1309', 'service', 'Gender Inclusive Restroom B1309', 'Gender\nInclusive', ['restroom', 'all gender', 'gender inclusive']),
-               (2846, 1653, 'B1307', 'service', 'Single-User Restroom B1307', 'Single\nUser', ['restroom', 'all gender', 'single user']),
+               ([(2749, 1720), (2690, 1935)], None, 'B1309', 'restroom', 'Gender Inclusive Restroom B1309', 'Gender\nInclusive', ['restroom', 'all gender', 'gender inclusive']),
+               (2846, 1653, 'B1307', 'restroom', 'Single-User Restroom B1307', 'Single\nUser', ['restroom', 'all gender', 'single user']),
                ])
 # Floor 5's restrooms stand in the south bar: two multi-stall rooms (the western one has the
 # urinals) and, by the elevators, two single-occupancy rooms drawn by hand from their walls.
-F5_RESTROOMS = [(1305, 1700, 'men-restroom', 'service', "Men's Restroom", "Men's\nRestroom", ['restroom', 'men']),
-                (1390, 1690, 'women-restroom', 'service', "Women's Restroom", "Women's\nRestroom", ['restroom', 'women'])]
+F5_RESTROOMS = [(1305, 1700, 'men-restroom', 'restroom', "Men's Restroom", "Men's\nRestroom", ['restroom', 'men']),
+                (1390, 1690, 'women-restroom', 'restroom', "Women's Restroom", "Women's\nRestroom", ['restroom', 'women'])]
 # The Southwest block's restrooms on floor 1 are one hatched region (the floor pattern crosses
 # their walls), so the three rooms are drawn by hand in a frame along the block (7° off the
 # sheet): the women's upper band with its stalls, the single-user room in the middle and the
@@ -130,12 +130,12 @@ NE_STAIR_EAST_F2 = NE_STAIR_EAST([[1613.2, 904.1], [1731.6, 878.9], [1746.5, 949
 # same size and place on every floor.
 WEST_STAIR_UPPER = ('west-stair', 'circulation', 'West Stair', 'Stair', ['stairs'], [[661.4, 811.9], [569.4, 842.7], [648.1, 1077.6], [740.1, 1046.8]])
 SW_BLOCK_RESTROOMS = [
-    ('sw-block-womens', 'service', *WOMENS, [[410.4, 1312.8], [576.2, 1292.5], [584.7, 1361.9], [504.3, 1371.8], [500.4, 1340.0], [415.0, 1350.5]]),
-    ('sw-block-neutral', 'service', *NEUTRAL, [[450.5, 1352.2], [498.1, 1346.4], [504.2, 1396.0], [456.6, 1401.8]]),
-    ('sw-block-mens', 'service', *MENS, [[422.1, 1408.1], [507.5, 1397.6], [505.9, 1384.7], [586.3, 1374.8], [593.2, 1431.4], [427.5, 1451.8]]),
+    ('sw-block-womens', 'restroom', *WOMENS, [[410.4, 1312.8], [576.2, 1292.5], [584.7, 1361.9], [504.3, 1371.8], [500.4, 1340.0], [415.0, 1350.5]]),
+    ('sw-block-neutral', 'restroom', *NEUTRAL, [[450.5, 1352.2], [498.1, 1346.4], [504.2, 1396.0], [456.6, 1401.8]]),
+    ('sw-block-mens', 'restroom', *MENS, [[422.1, 1408.1], [507.5, 1397.6], [505.9, 1384.7], [586.3, 1374.8], [593.2, 1431.4], [427.5, 1451.8]]),
 ]
-F5_SINGLE_RESTROOMS = [('single-restroom-1', 'service', *NEUTRAL, [(1264.0, 1530.0), (1310.0, 1524.5), (1317.0, 1586.0), (1271.5, 1591.5)]),
-                       ('single-restroom-2', 'service', *NEUTRAL, [(1358.0, 1518.6), (1404.0, 1513.0), (1411.2, 1572.8), (1364.5, 1572.1)])]
+F5_SINGLE_RESTROOMS = [('single-restroom-1', 'restroom', *NEUTRAL, [(1264.0, 1530.0), (1310.0, 1524.5), (1317.0, 1586.0), (1271.5, 1591.5)]),
+                       ('single-restroom-2', 'restroom', *NEUTRAL, [(1358.0, 1518.6), (1404.0, 1513.0), (1411.2, 1572.8), (1364.5, 1572.1)])]
 
 # Lower-level teaching room numbers: Teaching Spaces PDF, pages 4 and 10.
 # Wall geometry: October 2025 CAD sheet; door swings and furniture are omitted. The storage
@@ -288,7 +288,7 @@ FLOORS = {
               wings={'fare-gates': 'Northeast'},
               named=[n for n in CORES if n is not SW_STAIR] + SW_RESTROOMS + [
                   # the Northeast core's multi-stall restroom is east of the elevators here
-                  (1640, 840, 'ne-restroom', 'service', *MENS),
+                  (1640, 840, 'ne-restroom', 'restroom', *MENS),
                   # the transit-style fare gates between the Northeast elevators and the lobby
                   (1497, 982, 'fare-gates', 'service', '🚨 Fare Gates (Turnstiles)', '🚨 Fare Gates', ['fare gates', 'turnstiles', 'entry', 'access']),
                   (575, 1478, 'sw-stair', 'circulation', 'Southwest Stair', 'Stair', ['stairs']),

@@ -5,6 +5,14 @@ import { bbox, centroid, pad, streetBox, unionBox } from './map/geometry';
 import { nearestInDirection, nearestTo, type Direction } from './map/navigate';
 import { attachPanZoom } from './map/panzoom';
 import { renderFloor, spaceIdFromEvent } from './map/render';
+import { renderRoute, routeBox } from './map/routeLayer';
+import { renderWalkDebug } from './map/walkDebug';
+import { planRoute } from './wayfinding/plan';
+import { mountDirections } from './ui/directions';
+import { mountMarkup } from './ui/markup';
+import { applyMarkup } from './markup/apply';
+import { markup } from './markup/store';
+import { findPlace, MAIN_ENTRANCE_ID } from './wayfinding/places';
 import { createStore, isFilteredOut } from './state';
 import { mountRouting, readRoute } from './routing';
 import { announce } from './ui/announce';
@@ -18,6 +26,10 @@ import { mountSearchBox } from './ui/search';
 import { mountShortcuts, mountShortcutsDialog } from './ui/shortcuts';
 import { mountCorrections } from './ui/corrections';
 import infoMarkdown from '../INFO.md?raw';
+import helpMarkdown from '../HELP.md?raw';
+
+// Rooms renamed, reshaped or left off the map in the markup, laid over the map's own.
+applyMarkup(building);
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -36,17 +48,35 @@ const floorLabel = (id: string) => building.floors.find((f) => f.id === id)?.lab
 const panzoom = attachPanZoom(svg);
 // eslint-disable-next-line prefer-const
 let corrections: ReturnType<typeof mountCorrections> | undefined;
+// eslint-disable-next-line prefer-const
+let directions: ReturnType<typeof mountDirections> | undefined;
+// eslint-disable-next-line prefer-const
+let markupPanel: ReturnType<typeof mountMarkup> | undefined;
 
 // ---- Map ------------------------------------------------------------------
 let mountedFloorId: string | null = null;
 
-function mountFloor(floorId: string) {
+function mountFloor(floorId: string, fit = true) {
   const floor = building.floors.find((f) => f.id === floorId);
   if (!floor) return;
   svg.replaceChildren(renderFloor(building, floor));
-  fitFloor(floor);
+  if (fit) fitFloor(floor);
   mountedFloorId = floorId;
   corrections?.drawMarks();
+  markupPanel?.draw();
+  // `?debug=walk` shows what directions take to be walkable: free floor, walls and doorways.
+  if (debugWalk) svg.firstElementChild!.appendChild(renderWalkDebug(building, floor));
+}
+
+const debugWalk = new URLSearchParams(window.location.search).get('debug') === 'walk';
+
+/** Draw the current route's walk on the mounted floor (replacing the last one drawn). */
+function drawRoute() {
+  svg.querySelector('.route')?.remove();
+  const request = store.get().route;
+  const route = request && planRoute(building, request);
+  if (route && mountedFloorId) svg.firstElementChild?.appendChild(renderRoute(route, mountedFloorId, floorLabel));
+  return route ?? null;
 }
 
 function fitFloor(floor: Floor) {
@@ -56,25 +86,50 @@ function fitFloor(floor: Floor) {
   panzoom.fit(pad(unionBox(footprint, ...building.streets?.map((s) => streetBox(s, footprint)) ?? []), 24));
 }
 
-function syncSpaceClasses(selectedId: string | null, categories: Set<SpaceCategory>) {
+function syncSpaceClasses(selectedId: string | null, categories: Set<SpaceCategory>, ends: string[]) {
   svg.querySelectorAll<SVGGElement>('[data-space-id]').forEach((g) => {
     const id = g.dataset.spaceId!;
     const space = building.spaces.find((s) => s.id === id)!;
     g.classList.toggle('is-selected', id === selectedId);
+    g.classList.toggle('is-route-end', ends.includes(id));
     g.classList.toggle('is-dimmed', isFilteredOut(space, categories));
   });
 }
 
 svg.addEventListener('click', (e) => {
   if (corrections?.handleMapClick(e)) return; // picking a room or a point for a correction
+  if (markupPanel?.handleMapClick(e)) return; // a markup tool is in hand
+  const placeId = placeIdFromEvent(e);
+  if (placeId) return pickPlace(placeId);
   const id = spaceIdFromEvent(e);
-  if (id) store.set({ selectedSpaceId: id });
+  if (id) pickSpace(id);
 });
+
+/** The marked place (a water fountain, a waste station) under a click, if any. */
+function placeIdFromEvent(e: MouseEvent): string | null {
+  let target = e.target as Element | null;
+  if (target instanceof SVGSVGElement) target = document.elementFromPoint(e.clientX, e.clientY);
+  return target?.closest<SVGElement>('[data-place-id]')?.dataset.placeId ?? null;
+}
+
+/** A marked place chosen on the map: an end of the open route, else directions to it from the main entrance. */
+function pickPlace(id: string) {
+  if (directions?.pickPlace(id)) return;
+  const start = findPlace(building, MAIN_ENTRANCE_ID);
+  if (start) store.set({ route: { from: start.id, to: id, stepFree: false, card: false }, selectedSpaceId: null });
+}
+
+/** A room chosen on the map: an end of the route while directions are open, else the room to show. */
+function pickSpace(id: string) {
+  const space = building.spaces.find((sp) => sp.id === id);
+  if (space && directions?.pick(space)) return;
+  store.set({ selectedSpaceId: id });
+}
 svg.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   const id = spaceIdFromEvent(e);
   if (id) {
-    store.set({ selectedSpaceId: id });
+    pickSpace(id);
     e.preventDefault();
   }
 });
@@ -96,11 +151,46 @@ svg.addEventListener('pointermove', (e) => {
 const floorSwitcher = mountFloorSwitcher($('#floors'), building.floors, store);
 mountFilters($('#filters'), store);
 mountPanel($('#panel'), building, store);
-corrections = mountCorrections($('#corrections'), { button: $<HTMLButtonElement>('#corrections-btn'), store, building, svg, floorLabel });
+// Rooms the markup changes are drawn again where they are (before the panels redraw over them).
+const roomMarks = () => JSON.stringify(markup.all().filter((m) => m.kind === 'space' || m.kind === 'outline'));
+let roomsDrawn = roomMarks();
+markup.subscribe(() => {
+  const now = roomMarks();
+  if (now === roomsDrawn) return;
+  roomsDrawn = now;
+  applyMarkup(building);
+  if (!mountedFloorId) return;
+  mountFloor(mountedFloorId, false);
+  const s = store.get();
+  syncSpaceClasses(s.selectedSpaceId, s.categories, s.route ? [s.route.from, s.route.to] : []);
+});
+directions = mountDirections($('#directions'), { building, store, floorLabel });
+markupPanel = mountMarkup($('#markup'), {
+  store,
+  building,
+  svg,
+  floorLabel,
+  show: (box) => panzoom.fit(pad(box, 160)),
+});
+// What is marked changes what is walkable: draw the open route again.
+markup.subscribe(() => {
+  const route = drawRoute();
+  floorSwitcher.markRoute(new Set(route?.legs.map((l) => l.floorId)));
+});
+corrections = mountCorrections($('#corrections'), {
+  button: $<HTMLButtonElement>('#corrections-btn'),
+  store,
+  building,
+  svg,
+  floorLabel,
+  // the markup tools are reached from the corrections panel, and take its place
+  onMarkup: () => markupPanel?.toggle(true),
+});
+$('#corrections-btn').addEventListener('click', () => markupPanel?.toggle(false));
 mountSearchBox($('#search'), {
   spaces: building.spaces.filter((s) => s.category !== 'circulation'),
   floorLabel,
-  onPick: (space) => store.set({ floorId: space.floorId, selectedSpaceId: space.id }),
+  onPick: (space) => store.set({ floorId: space.floorId, selectedSpaceId: space.id, route: null }),
 });
 
 const zoomBy = (factor: number) => {
@@ -115,27 +205,19 @@ $('#zoom-fit').addEventListener('click', () => {
 });
 
 // ---- Dialogs and keyboard shortcuts ----------------------------------------
-const infoDialog = $<HTMLDialogElement>('#info');
 const aboutDialog = $<HTMLDialogElement>('#about');
 const shortcutsDialog = $<HTMLDialogElement>('#shortcuts');
-setupDialog(infoDialog);
 setupDialog(aboutDialog);
 setupDialog(shortcutsDialog);
-// The Info dialog is INFO.md at the repository root, rendered at build time.
-const info = renderMarkdown(infoMarkdown);
-if (info.title) $('#info-title').textContent = info.title;
-$('#info-body').innerHTML = info.html;
-const help = mountShortcutsDialog(shortcutsDialog);
-$('#info-btn').addEventListener('click', () => openDialog(infoDialog));
-$('#about-btn').addEventListener('click', () => openDialog(aboutDialog));
+// INFO.md (about the building) is shown in the About dialog and HELP.md (how to use the map)
+// under the keyboard shortcuts; both are rendered at build time.
+$('#about-info').innerHTML = renderMarkdown(infoMarkdown).html;
+const help = mountShortcutsDialog(shortcutsDialog, renderMarkdown(helpMarkdown).html);
 $('#shortcuts-btn').addEventListener('click', help.toggle);
+$('#about-btn').addEventListener('click', () => openDialog(aboutDialog));
 $('#about-shortcuts').addEventListener('click', () => {
   aboutDialog.close();
   help.toggle();
-});
-$('#about-info').addEventListener('click', () => {
-  aboutDialog.close();
-  openDialog(infoDialog);
 });
 
 const spaceElement = (id: string) => svg.querySelector<SVGGElement>(`[data-space-id="${CSS.escape(id)}"]`);
@@ -195,6 +277,11 @@ mountShortcuts({
   },
   moveFocus,
   clearSelection() {
+    if (store.get().route) {
+      store.set({ route: null }); // Escape leaves directions
+      announce('Directions closed');
+      return true;
+    }
     const id = store.get().selectedSpaceId;
     if (!id) return false;
     store.set({ selectedSpaceId: null });
@@ -211,9 +298,21 @@ store.subscribe((s, prev) => {
   const floorChanged = s.floorId !== mountedFloorId;
   if (floorChanged) mountFloor(s.floorId);
 
-  syncSpaceClasses(s.selectedSpaceId, s.categories);
+  syncSpaceClasses(s.selectedSpaceId, s.categories, s.route ? [s.route.from, s.route.to] : []);
 
-  if (s.selectedSpaceId && (floorChanged || s.selectedSpaceId !== prev.selectedSpaceId)) {
+  const routeChanged = s.route !== prev.route || prev === s;
+  if (routeChanged || floorChanged) {
+    const route = drawRoute();
+    floorSwitcher.markRoute(new Set(route?.legs.map((l) => l.floorId)));
+    // Show the route's walk on this floor; a floor it skips (or directions closing) shows the whole floor.
+    const box = route && routeBox(route, s.floorId);
+    if (box) panzoom.fit(pad(box, 140));
+    else if (!floorChanged && !s.selectedSpaceId && prev !== s) fitFloor(building.floors.find((f) => f.id === s.floorId)!);
+  }
+
+  if (s.route) {
+    // directions own the view
+  } else if (s.selectedSpaceId && (floorChanged || s.selectedSpaceId !== prev.selectedSpaceId)) {
     const space = building.spaces.find((sp) => sp.id === s.selectedSpaceId);
     // A room opened from a link (the first run, `prev === s`) is shown with its surroundings,
     // so the highlighted room is recognisable in its wing; a click goes in close.

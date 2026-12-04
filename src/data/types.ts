@@ -22,6 +22,7 @@ export type SpaceCategory =
   | 'open'
   | 'study'
   | 'amenity'
+  | 'restroom'
   | 'service'
   | 'copy'
   | 'circulation';
@@ -35,6 +36,7 @@ export const SPACE_CATEGORIES: SpaceCategory[] = [
   'open',
   'study',
   'amenity',
+  'restroom',
   'service',
   'copy',
   'circulation',
@@ -49,6 +51,7 @@ export const CATEGORY_LABELS: Record<SpaceCategory, string> = {
   open: 'Open workspace',
   study: 'Study spaces',
   amenity: 'Amenities',
+  restroom: 'Restrooms',
   service: 'Services',
   copy: 'Copy rooms',
   circulation: 'Circulation',
@@ -151,6 +154,11 @@ export interface Floor {
   desks?: Point[][];
   /** The doors the plans show between corridors and open areas (see `Door`). */
   doors?: Door[];
+  /**
+   * Every door swing the plans draw, rooms' own doors included: where directions may pass
+   * through a wall (see `src/wayfinding/grid.ts`). `a`–`b` is the doorway.
+   */
+  swings?: Door[];
 }
 
 /**
@@ -222,6 +230,8 @@ export interface FloorData {
   islands?: XY[][];
   desks?: XY[][];
   doors?: DoorData[];
+  /** Every door swing the plans draw, as [hinge, strike, open end] (see `Floor.swings`). */
+  swings?: [XY, XY, XY][];
 }
 
 export type SpaceData = Omit<Space, 'polygon' | 'holes' | 'arrow'> & { polygon: XY[]; holes?: XY[][]; arrow?: XY[] };

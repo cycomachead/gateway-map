@@ -2,6 +2,7 @@ import { CATEGORY_LABELS, type Building, type Department, type Floor, type Space
 import type { AppState, Store } from '../state';
 import { esc } from './html';
 import { occupantNames } from './names';
+import { findPlace, MAIN_ENTRANCE_ID } from '../wayfinding/places';
 
 /** The department as rooms carry it ("STAT"), with its full name under it, linked to its website. */
 function departmentFact(short: string, info: Department | undefined): string {
@@ -29,7 +30,10 @@ function spaceDetails(space: Space, floorLabel: string, departments: Building['d
     <h2 class="panel__title">${esc(space.name)}</h2>
     ${space.description ? `<p class="panel__desc">${esc(space.description)}</p>` : ''}
     <dl class="facts">${facts.join('')}</dl>
-    <button type="button" class="btn" data-action="clear">Back to floor</button>
+    <div class="panel__actions">
+      <button type="button" class="btn btn--primary" data-action="directions">Directions</button>
+      <button type="button" class="btn" data-action="clear">Back to floor</button>
+    </div>
   `;
 }
 
@@ -95,6 +99,12 @@ export function mountPanel(root: HTMLElement, building: Building, store: Store) 
     const t = (e.target as HTMLElement).closest<HTMLElement>('[data-space-id],[data-action]');
     if (!t) return;
     if (t.dataset.action === 'clear') store.set({ selectedSpaceId: null });
+    else if (t.dataset.action === 'directions') {
+      // Directions to the open room, from the main entrance until another start is picked.
+      const to = store.get().selectedSpaceId;
+      const start = findPlace(building, MAIN_ENTRANCE_ID);
+      if (to && start) store.set({ route: { from: start.id, to, stepFree: false, card: false }, floorId: start.floorId, selectedSpaceId: null });
+    }
     else if (t.dataset.action === 'all-floors') store.set({ allFloors: !store.get().allFloors });
     else if (t.dataset.spaceId) {
       const space = building.spaces.find((s) => s.id === t.dataset.spaceId);
@@ -103,6 +113,7 @@ export function mountPanel(root: HTMLElement, building: Building, store: Store) 
   });
 
   store.subscribe((s, prev) => {
+    root.hidden = !!s.route; // the directions panel takes its place
     const selected = s.selectedSpaceId ? building.spaces.find((sp) => sp.id === s.selectedSpaceId) : null;
     if (selected) {
       if (root.dataset.mode === 'space' && prev.selectedSpaceId === selected.id) return;
